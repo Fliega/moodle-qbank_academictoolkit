@@ -1,0 +1,139 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qbank_academictoolkit/inspector
+
+    Inspector drawer body: lint findings, quick fixes and review actions; rendered by JavaScript.
+
+    Copyright 2026 Fliega {@link https://github.com/Fliega}
+    Author Fliega
+
+    Example context (json):
+    {"questionid": 12, "name": "Ohm law", "version": 3, "isdraft": true, "badgelabel": "1 error", "badgestyle": "danger", "issues": [{"code": "imgalt", "severity": "error", "style": "danger", "severitylabel": "Error", "message": "Image 1 has no alternative text.", "fix": "alttext", "index": 0, "src": "#"}], "canfix": true, "canapprove": true, "history": [], "editurl": "#", "position": "1 / 4", "outcomecode": "LO-3", "outcomes": [{"code": "LO-3", "description": "Analyse respiration", "selected": true}], "blooms": [{"level": 4, "name": "Analyse", "selected": true}], "canclassify": true, "quizzes": 3, "usagelabel": "Used in 3 quizzes", "live": 0, "hasstats": true, "attempts": 212, "facility": "72 %", "discrimination": "0.41", "options": [{"label": "Option A", "pct": 68, "width": 68, "correct": true, "dead": false}], "hasoptions": true}
+}}
+<div class="qbat-inspector" data-questionid="{{questionid}}">
+    <div class="d-flex justify-content-between align-items-start mb-2 pe-4">
+        <div>
+            <h3 class="h5 mb-1">{{name}}</h3>
+            <div class="small text-body-secondary">{{#str}} versionnumber, qbank_academictoolkit, {{version}} {{/str}}
+                {{#isdraft}}<span class="badge text-bg-secondary ms-1">{{#str}} draft, qbank_academictoolkit {{/str}}</span>{{/isdraft}}
+                {{#position}}<span class="ms-1">· {{#str}} inspectorposition, qbank_academictoolkit, {{position}} {{/str}}</span>{{/position}}</div>
+        </div>
+        <span class="badge rounded-pill text-bg-{{badgestyle}}">{{badgelabel}}</span>
+    </div>
+    <div class="nav nav-tabs mb-3" role="tablist" data-region="qbat-tabs">
+        <button type="button" class="nav-link active" role="tab" id="qbat-tab-audit-{{questionid}}" aria-selected="true"
+                aria-controls="qbat-panel-audit-{{questionid}}" data-tab="audit">{{#str}} tabaudit, qbank_academictoolkit {{/str}}</button>
+        <button type="button" class="nav-link" role="tab" id="qbat-tab-classify-{{questionid}}" aria-selected="false" tabindex="-1"
+                aria-controls="qbat-panel-classify-{{questionid}}" data-tab="classify">{{#str}} tabclassify, qbank_academictoolkit {{/str}}</button>
+        <button type="button" class="nav-link" role="tab" id="qbat-tab-stats-{{questionid}}" aria-selected="false" tabindex="-1"
+                aria-controls="qbat-panel-stats-{{questionid}}" data-tab="stats">{{#str}} tabstats, qbank_academictoolkit {{/str}}</button>
+    </div>
+
+    <div role="tabpanel" id="qbat-panel-audit-{{questionid}}" aria-labelledby="qbat-tab-audit-{{questionid}}" data-panel="audit">
+        <h4 class="h6">{{#str}} findings, qbank_academictoolkit {{/str}}</h4>
+        <ul class="list-unstyled mb-3">
+            {{#issues}}
+            <li class="border rounded p-2 mb-2 qbat-issue qbat-issue-{{severity}}">
+                <div class="d-flex gap-2">
+                    <span class="badge text-bg-{{style}}">{{severitylabel}}</span>
+                    <span>{{message}}</span>
+                </div>
+                {{#fix}}
+                <form class="mt-2 qbat-quickfix" data-fix="{{fix}}" data-index="{{index}}">
+                    {{#src}}<img src="{{src}}" alt="" class="qbat-fix-thumb border rounded me-2 mb-1">{{/src}}
+                    <label class="form-label small mb-1" for="qbat-alt-{{questionid}}-{{index}}">{{#str}} alttextlabel, qbank_academictoolkit {{/str}}</label>
+                    <div class="input-group input-group-sm">
+                        <input type="text" class="form-control" id="qbat-alt-{{questionid}}-{{index}}" name="alttext" maxlength="250" required>
+                        <button type="submit" class="btn btn-primary">{{#str}} applyfix, qbank_academictoolkit {{/str}}</button>
+                    </div>
+                </form>
+                {{/fix}}
+            </li>
+            {{/issues}}
+            {{^issues}}<li class="text-success">{{#str}} nofindings, qbank_academictoolkit {{/str}}</li>{{/issues}}
+        </ul>
+        {{^canfix}}{{#issues.0}}<p class="small text-body-secondary">{{#str}} fixineditor, qbank_academictoolkit {{/str}}</p>{{/issues.0}}{{/canfix}}
+        {{#history.0}}
+        <h4 class="h6">{{#str}} reviewhistory, qbank_academictoolkit {{/str}}</h4>
+        <ul class="list-unstyled small">
+            {{#history}}<li class="mb-1"><strong>{{decision}}</strong> · {{user}} · {{time}}{{#comment}}<br><span class="text-body-secondary">{{comment}}</span>{{/comment}}</li>{{/history}}
+        </ul>
+        {{/history.0}}
+    </div>
+
+    <div role="tabpanel" id="qbat-panel-classify-{{questionid}}" aria-labelledby="qbat-tab-classify-{{questionid}}" data-panel="classify" hidden>
+        <h4 class="h6" id="qbat-bloom-label-{{questionid}}">{{#str}} bloomlevel, qbank_academictoolkit {{/str}}</h4>
+        <div class="btn-group btn-group-sm flex-wrap mb-3 qbat-bloom-switch" role="radiogroup" aria-labelledby="qbat-bloom-label-{{questionid}}">
+            {{#blooms}}
+            <button type="button" class="btn {{#selected}}btn-primary{{/selected}}{{^selected}}btn-outline-secondary{{/selected}}" role="radio"
+                    aria-checked="{{#selected}}true{{/selected}}{{^selected}}false{{/selected}}" data-action="qbat-set-bloom" data-level="{{level}}"
+                    {{^canclassify}}disabled{{/canclassify}}>{{name}}</button>
+            {{/blooms}}
+        </div>
+        <label class="h6 d-block" for="qbat-outcome-{{questionid}}">{{#str}} outcome, qbank_academictoolkit {{/str}}</label>
+        <select class="form-select form-select-sm mb-2" id="qbat-outcome-{{questionid}}" data-action="qbat-set-outcome" {{^canclassify}}disabled{{/canclassify}}>
+            <option value="">{{#str}} nooutcome, qbank_academictoolkit {{/str}}</option>
+            {{#outcomes}}<option value="{{code}}" {{#selected}}selected{{/selected}}>{{code}}{{#description}}: {{description}}{{/description}}</option>{{/outcomes}}
+        </select>
+        {{^outcomes.0}}<p class="small text-body-secondary">{{#str}} nooutcomesdefined, qbank_academictoolkit {{/str}}</p>{{/outcomes.0}}
+        {{^canclassify}}<p class="small text-body-secondary">{{#str}} classifynoedit, qbank_academictoolkit {{/str}}</p>{{/canclassify}}
+    </div>
+
+    <div role="tabpanel" id="qbat-panel-stats-{{questionid}}" aria-labelledby="qbat-tab-stats-{{questionid}}" data-panel="stats" hidden>
+        <h4 class="h6">{{#str}} usage, qbank_academictoolkit {{/str}}</h4>
+        <p class="mb-3">{{usagelabel}}
+            {{#live}}<span class="badge text-bg-danger ms-1">{{#str}} liveattempts, qbank_academictoolkit, {{live}} {{/str}}</span>{{/live}}</p>
+        <h4 class="h6">{{#str}} itemstatistics, qbank_academictoolkit {{/str}}</h4>
+        {{#hasstats}}
+        <dl class="row small mb-3">
+            <dt class="col-6">{{#str}} facility, qbank_academictoolkit {{/str}}</dt><dd class="col-6">{{facility}}</dd>
+            <dt class="col-6">{{#str}} discrimination, qbank_academictoolkit {{/str}}</dt><dd class="col-6">{{discrimination}}</dd>
+            <dt class="col-6">{{#str}} attempts, qbank_academictoolkit {{/str}}</dt><dd class="col-6">{{attempts}}</dd>
+        </dl>
+        {{/hasstats}}
+        {{^hasstats}}<p class="small text-body-secondary">{{#str}} nostats, qbank_academictoolkit {{/str}}</p>{{/hasstats}}
+        {{#hasoptions}}
+        <h4 class="h6">{{#str}} distractoranalysis, qbank_academictoolkit {{/str}}</h4>
+        <ul class="list-unstyled small mb-0">
+            {{#options}}
+            <li class="d-flex align-items-center gap-2 mb-1">
+                <span class="qbat-option-label text-truncate">{{label}}{{#correct}} <span class="text-success">({{#str}} correct, question {{/str}})</span>{{/correct}}</span>
+                <span class="progress flex-grow-1" role="img" aria-label="{{pct}}%"><span class="progress-bar {{#correct}}bg-success{{/correct}}{{^correct}}bg-warning{{/correct}}" style="width: {{width}}%"></span></span>
+                <span class="text-end qbat-option-pct">{{pct}}%</span>
+                {{#dead}}<span class="badge rounded-pill text-bg-danger">{{#str}} deaddistractor, qbank_academictoolkit {{/str}}</span>{{/dead}}
+            </li>
+            {{/options}}
+        </ul>
+        {{/hasoptions}}
+    </div>
+
+    {{#canapprove}}
+    <div class="border-top pt-3 mt-3">
+        <label class="form-label small" for="qbat-comment-{{questionid}}">{{#str}} reviewcomment, qbank_academictoolkit {{/str}}</label>
+        <textarea class="form-control form-control-sm mb-2" id="qbat-comment-{{questionid}}" rows="2" data-region="qbat-comment"></textarea>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-success btn-sm" data-action="qbat-approve">{{#str}} approve, qbank_academictoolkit {{/str}} <kbd>Alt+A</kbd></button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-action="qbat-return">{{#str}} returnforrevision, qbank_academictoolkit {{/str}} <kbd>Alt+R</kbd></button>
+        </div>
+    </div>
+    {{/canapprove}}
+    <div class="d-flex justify-content-between border-top pt-2 mt-3">
+        <span class="small text-body-secondary">{{#str}} keyboardhint, qbank_academictoolkit {{/str}}</span>
+        {{#editurl}}<a class="btn btn-sm btn-outline-secondary" href="{{editurl}}">{{#str}} edit {{/str}}</a>{{/editurl}}
+    </div>
+</div>

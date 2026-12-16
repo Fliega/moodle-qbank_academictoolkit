@@ -1,0 +1,85 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qbank_academictoolkit/rollup
+
+    Department readiness dashboard for a course category.
+
+    Copyright 2026 Fliega {@link https://github.com/Fliega}
+    Author Fliega
+
+    Example context (json):
+    {"totals": {"courses": 2, "total": 400, "ready": 320, "linterrors": 8, "lowdisc": 12, "locoverage": 70.5, "below": 1}, "courses": [{"courseid": 2, "fullname": "Grundlagen der Statistik", "shortname": "STAT1", "url": "#", "total": 200, "ready": 150, "linterrors": 5, "lowdisc": 6, "mapped": 120, "locoverage": 60, "readiness": 72.5, "below": true}], "hascourses": true, "onlybelow": false, "toggleurl": "#", "actionurl": "#", "sesskey": "x", "limit": 500, "atlimit": false}
+}}
+<div class="qbat-rollup">
+    {{#totals}}
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3"><div class="qbat-kpi-card qbat-accent-primary h-100"><div class="qbat-kpi-label">{{#str}} kpiquestions, qbank_academictoolkit {{/str}}</div>
+            <div class="qbat-kpi-value">{{total}}</div><div class="qbat-kpi-note">{{#str}} rollupcourses, qbank_academictoolkit, {{courses}} {{/str}}</div></div></div>
+        <div class="col-6 col-xl-3"><div class="qbat-kpi-card qbat-accent-success h-100"><div class="qbat-kpi-label">{{#str}} kpiready, qbank_academictoolkit {{/str}}</div>
+            <div class="qbat-kpi-value">{{ready}}</div></div></div>
+        <div class="col-6 col-xl-3"><div class="qbat-kpi-card qbat-accent-danger h-100"><div class="qbat-kpi-label">{{#str}} kpilint, qbank_academictoolkit {{/str}}</div>
+            <div class="qbat-kpi-value">{{linterrors}}</div><div class="qbat-kpi-note">{{#str}} kpilowdisc, qbank_academictoolkit, {{lowdisc}} {{/str}}</div></div></div>
+        <div class="col-6 col-xl-3"><div class="qbat-kpi-card qbat-accent-warning h-100"><div class="qbat-kpi-label">{{#str}} kpilocoveragecard, qbank_academictoolkit {{/str}}</div>
+            <div class="qbat-kpi-value">{{locoverage}} %</div><div class="qbat-kpi-note">{{#str}} rollupbelow, qbank_academictoolkit, {{below}} {{/str}}</div></div></div>
+    </div>
+    {{/totals}}
+    <div class="qbat-panel">
+    <a class="btn btn-sm btn-outline-secondary mb-2" href="{{toggleurl}}">{{#onlybelow}}{{#str}} showallcourses, qbank_academictoolkit {{/str}}{{/onlybelow}}{{^onlybelow}}{{#str}} showbelow, qbank_academictoolkit {{/str}}{{/onlybelow}}</a>
+    {{#atlimit}}<div class="alert alert-info">{{#str}} rolluplimit, qbank_academictoolkit, {{limit}} {{/str}}</div>{{/atlimit}}
+    {{#hascourses}}
+    <form method="post" action="{{actionurl}}">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <input type="hidden" name="remind" value="1">
+        <div class="table-responsive">
+        <table class="table table-sm align-middle">
+            <caption class="visually-hidden">{{#str}} rollup, qbank_academictoolkit {{/str}}</caption>
+            <thead><tr>
+                <th scope="col"><span class="visually-hidden">{{#str}} select {{/str}}</span></th>
+                <th scope="col">{{#str}} course {{/str}}</th>
+                <th scope="col" class="text-end">{{#str}} kpiquestions, qbank_academictoolkit {{/str}}</th>
+                <th scope="col" class="text-end">{{#str}} kpiready, qbank_academictoolkit {{/str}}</th>
+                <th scope="col" class="text-end">{{#str}} linterror, qbank_academictoolkit {{/str}}</th>
+                <th scope="col" class="text-end">{{#str}} lowdisc, qbank_academictoolkit {{/str}}</th>
+                <th scope="col" class="text-end">{{#str}} kpilocoveragecard, qbank_academictoolkit {{/str}}</th>
+                <th scope="col">{{#str}} kpireadiness, qbank_academictoolkit {{/str}}</th>
+            </tr></thead>
+            <tbody>
+            {{#courses}}
+            <tr>
+                <td><input class="form-check-input" type="checkbox" name="courseids[]" value="{{courseid}}" id="qbat-c{{courseid}}" {{#below}}checked{{/below}}>
+                    <label class="visually-hidden" for="qbat-c{{courseid}}">{{fullname}}</label></td>
+                <td><a href="{{url}}">{{fullname}}</a> <span class="small text-body-secondary">{{shortname}}</span></td>
+                <td class="text-end">{{total}}</td><td class="text-end">{{ready}}</td><td class="text-end">{{linterrors}}</td>
+                <td class="text-end">{{lowdisc}}</td><td class="text-end">{{locoverage}} %</td>
+                <td><span class="badge {{#below}}text-bg-danger{{/below}}{{^below}}text-bg-success{{/below}}">{{readiness}} %</span>
+                    {{#below}}<span class="visually-hidden">{{#str}} belowtarget, qbank_academictoolkit {{/str}}</span>{{/below}}</td>
+            </tr>
+            {{/courses}}
+            </tbody>
+        </table>
+        </div>
+        <div class="mb-2">
+            <label class="form-label" for="qbat-note">{{#str}} remindernote, qbank_academictoolkit {{/str}}</label>
+            <textarea class="form-control" id="qbat-note" name="note" rows="2" maxlength="1000"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">{{#str}} sendreminders, qbank_academictoolkit {{/str}}</button>
+    </form>
+    {{/hascourses}}
+    {{^hascourses}}<p class="text-body-secondary">{{#str}} rollupempty, qbank_academictoolkit {{/str}}</p>{{/hascourses}}
+    </div>
+</div>

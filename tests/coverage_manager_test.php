@@ -1,0 +1,96 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+namespace qbank_academictoolkit;
+
+use qbank_academictoolkit\manager\coverage_manager;
+use qbank_academictoolkit\manager\entry_meta;
+use qbank_academictoolkit\manager\profile_manager;
+
+defined('MOODLE_INTERNAL') || die();
+
+require_once(__DIR__ . '/toolkit_test_helper.php');
+
+/**
+ * Tests of outcome mapping, tag mirroring and the coverage matrix.
+ *
+ * @package    qbank_academictoolkit
+ * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @author     Fliega
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+#[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\manager\coverage_manager::class)]
+final class coverage_manager_test extends \advanced_testcase {
+    use toolkit_test_helper;
+
+    public function test_assign_mirrors_tags_and_matrix(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $this->create_bank();
+        profile_manager::save_bank_settings(
+            $this->bankcontext,
+            'outcome_accreditation',
+            ['lo_target' => 2],
+            ['LO-1' => 'Describe', 'LO-2' => 'Apply']
+        );
+        $q1 = $this->create_mc();
+        $q2 = $this->create_mc();
+        $q3 = $this->create_mc();
+
+        $sink = $this->redirectEvents();
+        $count = coverage_manager::assign($this->bankcontext, [$this->entry_of($q1->id), $this->entry_of($q2->id)], 'lo-1', 3);
+        $this->assertSame(2, $count);
+        $this->assertCount(1, array_filter($sink->get_events(), fn($e) => $e instanceof event\outcomes_assigned));
+
+        $tags = \core_tag_tag::get_item_tags_array('core_question', 'question', $q1->id);
+        $this->assertContains('LO-1', $tags);
+        $this->assertContains('bloom-apply', $tags);
+
+        // Change only the Bloom level: the old level tag goes, the outcome tag stays.
+        coverage_manager::assign($this->bankcontext, [$this->entry_of($q1->id)], null, 4);
+        $tags = \core_tag_tag::get_item_tags_array('core_question', 'question', $q1->id);
+        $this->assertContains('LO-1', $tags);
+        $this->assertContains('bloom-analyze', $tags);
+        $this->assertNotContains('bloom-apply', $tags);
+        $this->assertSame(4, entry_meta::get($this->entry_of($q1->id))->bloomlevel);
+
+        $matrix = coverage_manager::matrix($this->bankcontext);
+        $this->assertSame(1, $matrix['untagged']);
+        $this->assertSame(3, $matrix['total']);
+        $lo1 = $matrix['rows'][0];
+        $this->assertSame('LO-1', $lo1['code']);
+        $this->assertSame(1, $lo1['cells'][2]['count']);
+        $this->assertSame('low', $lo1['cells'][2]['state']);
+        $this->assertSame('empty', $matrix['rows'][1]['cells'][0]['state']);
+
+        // Entries of another bank are ignored.
+        $other = $this->getDataGenerator()->create_module('qbank', ['course' => $this->course->id]);
+        $this->assertSame(0, coverage_manager::assign(
+            \context_module::instance($other->cmid),
+            [$this->entry_of($q3->id)],
+            'LO-9',
+            null
+        ));
+    }
+
+    public function test_bad_bloom_level(): void {
+        $this->resetAfterTest();
+        $this->create_bank();
+        $q = $this->create_mc();
+        $this->expectException(\moodle_exception::class);
+        coverage_manager::assign($this->bankcontext, [$this->entry_of($q->id)], null, 9);
+    }
+}

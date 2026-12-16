@@ -1,0 +1,88 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qbank_academictoolkit/variant_studio
+
+    Variant Studio: parameter grid with paste support and live preview.
+
+    Copyright 2026 Fliega {@link https://github.com/Fliega}
+    Author Fliega
+
+    Example context (json):
+    {"name": "Ohm law", "questiontext": "<p>R = 10 Ohm</p>", "tokens": [{"name": "r"}], "hastokens": true, "tokensjson": "[\"r\"]", "answers": [{"text": "10 A", "correct": true}], "hasanswers": true, "targetcategory": "Variants - Ohm law", "maxrows": 100, "actionurl": "#", "sesskey": "x", "cancelurl": "#", "editurl": "#"}
+}}
+<div id="qbat-variant-studio" class="qbat-studio" data-tokens="{{tokensjson}}" data-maxrows="{{maxrows}}">
+    {{^hastokens}}
+    <div class="alert alert-info">{{#str}} variantnotokenshelp, qbank_academictoolkit {{/str}}
+        <a href="{{editurl}}" class="alert-link">{{#str}} editquestion, question {{/str}}</a></div>
+    {{/hastokens}}
+    {{#hastokens}}
+    <div class="row g-4">
+        <div class="col-xl-7">
+            <div class="qbat-panel h-100">
+            <h3 class="qbat-panel-title"><span class="qbat-stepno" aria-hidden="true">1</span>{{#str}} variantgrid, qbank_academictoolkit {{/str}}</h3>
+            <p class="small text-body-secondary">{{#str}} variantpastehelp, qbank_academictoolkit {{/str}}</p>
+            <div class="d-flex flex-wrap gap-2 mb-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-action="qbat-add-row">{{#str}} addrow, qbank_academictoolkit {{/str}}</button>
+                <label class="btn btn-sm btn-outline-secondary mb-0">{{#str}} uploadcsv, qbank_academictoolkit {{/str}}
+                    <input type="file" accept=".csv,.txt,.tsv" class="visually-hidden" data-action="qbat-upload-csv"></label>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-action="qbat-clear">{{#str}} clear, qbank_academictoolkit {{/str}}</button>
+            </div>
+            <div class="table-responsive qbat-grid-wrap">
+                <table class="table table-sm table-bordered qbat-grid" data-region="qbat-grid">
+                    <caption class="visually-hidden">{{#str}} variantgrid, qbank_academictoolkit {{/str}}</caption>
+                    <thead><tr><th scope="col" class="qbat-rownum">#</th>{{#tokens}}<th scope="col"><code>&#123;&#123;{{name}}&#125;&#125;</code></th>{{/tokens}}<th scope="col"><span class="visually-hidden">{{#str}} actions {{/str}}</span></th></tr></thead>
+                    <tbody data-region="qbat-grid-body"></tbody>
+                </table>
+            </div>
+            <div data-region="qbat-grid-errors" class="small text-danger" aria-live="polite"></div>
+            </div>
+        </div>
+        <div class="col-xl-5">
+            <div class="qbat-panel h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <h3 class="qbat-panel-title mb-0"><span class="qbat-stepno" aria-hidden="true">2</span>{{#str}} livepreview, qbank_academictoolkit {{/str}}</h3>
+                <span class="small text-body-secondary" data-region="qbat-preview-row"></span>
+            </div>
+            <div class="border rounded p-3 mt-2 qbat-preview" data-region="qbat-preview" aria-live="polite">{{{questiontext}}}</div>
+            <template data-region="qbat-preview-source">
+                <div class="mb-2">{{{questiontext}}}</div>
+                {{#hasanswers}}
+                <ol class="list-unstyled mb-0 qbat-preview-answers">
+                    {{#answers}}
+                    <li class="d-flex align-items-start gap-2 mb-1">
+                        <span aria-hidden="true">{{#correct}}{{#pix}} i/valid, core {{/pix}}{{/correct}}{{^correct}}<span class="qbat-bullet"></span>{{/correct}}</span>
+                        <div>{{{text}}}</div>
+                        {{#correct}}<span class="badge rounded-pill text-bg-success ms-auto">{{#str}} correct, question {{/str}}</span>{{/correct}}
+                    </li>
+                    {{/answers}}
+                </ol>
+                {{/hasanswers}}
+            </template>
+            </div>
+        </div>
+    </div>
+    <form method="post" action="{{actionurl}}" class="qbat-actionbar d-flex flex-wrap align-items-center gap-2 mt-3" data-region="qbat-mint-form">
+        <span class="me-auto small">{{#str}} varianttarget, qbank_academictoolkit, {{targetcategory}} {{/str}}</span>
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <input type="hidden" name="mint" value="1">
+        <input type="hidden" name="table" value="" data-region="qbat-table-json">
+        <button type="submit" class="btn btn-primary" data-region="qbat-mint" disabled>{{#str}} mintvariants, qbank_academictoolkit, 0 {{/str}}</button>
+        <a class="btn btn-secondary" href="{{cancelurl}}">{{#str}} cancel {{/str}}</a>
+    </form>
+    {{/hastokens}}
+</div>

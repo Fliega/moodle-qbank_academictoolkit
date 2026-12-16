@@ -1,0 +1,453 @@
+/**
+ * Academic Toolkit styles. Every selector is scoped to the plugin's own qbat- classes.
+ *
+ * @package    qbank_academictoolkit
+ * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @author     Fliega
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+/* Shared look: one header, panels and key figure cards on every toolkit page. */
+.qbat-header {
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius-lg);
+    background-color: var(--bs-body-bg);
+    background-image: linear-gradient(120deg, var(--bs-primary-bg-subtle) 0, var(--bs-body-bg) 55%);
+}
+
+.qbat-header-main {
+    padding: 1.25rem 1.25rem 1rem;
+}
+
+.qbat-header-iconwrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--bs-border-radius-lg);
+    background-color: var(--bs-primary);
+    color: var(--bs-white);
+}
+
+.qbat-header-iconwrap .icon {
+    width: auto;
+    height: auto;
+    margin: 0;
+    font-size: 1.35rem;
+}
+
+.qbat-header-text {
+    min-width: 16rem;
+    max-width: 48rem;
+}
+
+.qbat-eyebrow {
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    font-size: .75rem;
+}
+
+.qbat-tabs {
+    padding: 0 1.25rem;
+    border-top: 1px solid var(--bs-border-color-translucent);
+    overflow-x: auto;
+}
+
+.qbat-tabs .nav-link {
+    padding: .75rem .25rem;
+    color: var(--bs-secondary-color);
+    white-space: nowrap;
+}
+
+.qbat-tabs .nav-link.active,
+.qbat-tabs .nav-link:hover {
+    color: var(--bs-emphasis-color);
+}
+
+.qbat-tabs .nav-link .icon {
+    margin-right: .15rem;
+}
+
+.qbat-purpose {
+    background-color: var(--bs-primary);
+    color: var(--bs-white);
+}
+
+.qbat-purpose-general {
+    background-color: var(--bs-secondary);
+}
+
+.qbat-purpose-outcome_accreditation {
+    background-color: var(--bs-success);
+}
+
+.qbat-purpose-highstakes_exam {
+    background-color: var(--bs-danger);
+}
+
+.qbat-panel {
+    padding: 1.25rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius-lg);
+    background-color: var(--bs-body-bg);
+}
+
+.qbat-panel-title {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: 1rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.qbat-stepno {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    background-color: var(--bs-primary-bg-subtle);
+    color: var(--bs-primary-text-emphasis);
+    font-size: .85rem;
+}
+
+.qbat-kpi-card {
+    --qbat-accent: var(--bs-primary);
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--bs-border-color);
+    border-top: 3px solid var(--qbat-accent);
+    border-radius: var(--bs-border-radius-lg);
+    background-color: var(--bs-body-bg);
+}
+
+a.qbat-kpi-card:hover,
+a.qbat-kpi-card:focus {
+    background-color: var(--bs-tertiary-bg);
+}
+
+.qbat-kpi-label {
+    color: var(--bs-secondary-color);
+    font-size: .8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+}
+
+.qbat-kpi-value {
+    margin: .15rem 0;
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.qbat-kpi-note {
+    display: block;
+    font-size: .85rem;
+    color: var(--bs-secondary-color);
+}
+
+.qbat-progress-thin {
+    height: 6px;
+    margin-top: .5rem;
+}
+
+.qbat-accent-primary {
+    --qbat-accent: var(--bs-primary);
+}
+
+.qbat-accent-success {
+    --qbat-accent: var(--bs-success);
+}
+
+.qbat-accent-danger {
+    --qbat-accent: var(--bs-danger);
+}
+
+.qbat-accent-warning {
+    --qbat-accent: var(--bs-warning);
+}
+
+.qbat-accent-info {
+    --qbat-accent: var(--bs-info);
+}
+
+.qbat-accent-secondary {
+    --qbat-accent: var(--bs-secondary);
+}
+
+.qbat-step-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background-color: var(--bs-tertiary-bg);
+    color: var(--qbat-accent);
+}
+
+.qbat-step-icon .icon {
+    margin: 0;
+}
+
+.qbat-steps .list-group-item {
+    background-color: transparent;
+}
+
+.qbat-feature-list li {
+    padding: .2rem 0;
+}
+
+.qbat-feature-list .icon {
+    color: var(--bs-success);
+}
+
+.qbat-summary {
+    padding: 1rem;
+    border-radius: var(--bs-border-radius-lg);
+    background-color: var(--bs-tertiary-bg);
+}
+
+.qbat-actionbar {
+    padding: .75rem 1rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius-lg);
+    background-color: var(--bs-tertiary-bg);
+}
+
+.qbat-strip {
+    background-color: var(--bs-tertiary-bg);
+    box-shadow: inset 4px 0 0 var(--bs-primary);
+}
+
+.qbat-xray-toggle .icon {
+    transition: transform .15s ease-in-out;
+}
+
+.qbat-xray-toggle.qbat-open .icon {
+    transform: rotate(90deg);
+}
+
+.qbat-xray-row > td {
+    background-color: var(--bs-tertiary-bg);
+    border-top: 0;
+}
+
+.qbat-xray-text img {
+    max-width: 240px;
+    height: auto;
+}
+
+.qbat-xray-correct > td:first-child {
+    border-left: 3px solid var(--bs-success);
+}
+
+.qbat-xray-dead > td {
+    color: var(--bs-danger-text-emphasis);
+}
+
+.qbat-xray-pctcol {
+    min-width: 140px;
+}
+
+.qbat-spark {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+    white-space: nowrap;
+}
+
+.qbat-spark-label {
+    width: 1.25rem;
+    color: var(--bs-secondary-color);
+}
+
+.qbat-spark-track {
+    position: relative;
+    display: inline-block;
+    width: 64px;
+    height: 6px;
+    background-color: var(--bs-secondary-bg);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.qbat-spark-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    background-color: var(--bs-primary);
+}
+
+.qbat-spark-low .qbat-spark-bar {
+    background-color: var(--bs-danger);
+}
+
+.qbat-spark-value {
+    font-variant-numeric: tabular-nums;
+}
+
+.qbat-chip {
+    font-weight: 500;
+}
+
+.qbat-bloom-1,
+.qbat-bloom-2 {
+    background-color: var(--bs-info-bg-subtle);
+    color: var(--bs-info-text-emphasis);
+}
+
+.qbat-bloom-3,
+.qbat-bloom-4 {
+    background-color: var(--bs-primary-bg-subtle);
+    color: var(--bs-primary-text-emphasis);
+}
+
+.qbat-bloom-5,
+.qbat-bloom-6 {
+    background-color: var(--bs-success-bg-subtle);
+    color: var(--bs-success-text-emphasis);
+}
+
+.qbat-lint-badge,
+.qbat-usage-badge {
+    cursor: pointer;
+}
+
+.qbat-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1040;
+    width: min(440px, 100vw);
+    background-color: var(--bs-body-bg);
+    border-left: 1px solid var(--bs-border-color);
+    overflow-y: auto;
+}
+
+.qbat-drawer:focus {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: -2px;
+}
+
+.qbat-drawer-close {
+    position: absolute;
+    top: .75rem;
+    right: .75rem;
+}
+
+.qbat-drawer-body {
+    padding: 2.75rem 1rem 1rem;
+}
+
+.qbat-fix-thumb {
+    max-width: 120px;
+    max-height: 80px;
+}
+
+.qbat-heatmap .qbat-cell-btn {
+    min-height: 3rem;
+}
+
+.qbat-cell-empty,
+.qbat-legend.qbat-cell-empty {
+    background-color: var(--bs-danger-bg-subtle);
+}
+
+.qbat-cell-low,
+.qbat-legend.qbat-cell-low {
+    background-color: var(--bs-warning-bg-subtle);
+}
+
+.qbat-cell-met,
+.qbat-legend.qbat-cell-met {
+    background-color: var(--bs-success-bg-subtle);
+}
+
+.qbat-legend {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    vertical-align: middle;
+    border: 1px solid var(--bs-border-color);
+}
+
+.qbat-grid-wrap {
+    max-height: 60vh;
+}
+
+.qbat-grid .qbat-rownum {
+    width: 2.5rem;
+    color: var(--bs-secondary-color);
+}
+
+.qbat-grid input {
+    min-width: 6rem;
+}
+
+.qbat-preview mark {
+    padding: 0 .15em;
+}
+
+.qbat-heatmap .qbat-cell-btn:hover,
+.qbat-heatmap .qbat-cell-btn:focus {
+    box-shadow: inset 0 0 0 2px var(--bs-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .qbat-xray-toggle .icon {
+        transition: none;
+    }
+}
+
+/* Inspector statistics tab. */
+.qbat-drawer .qbat-option-label {
+    width: 40%;
+}
+
+.qbat-drawer .qbat-option-pct {
+    width: 3.5rem;
+}
+
+.qbat-drawer .progress {
+    height: .6rem;
+}
+
+/* Assembler summary ring. */
+.qbat-assembler .qbat-ring {
+    width: 6rem;
+    height: 6rem;
+    border-radius: 50%;
+    background: conic-gradient(var(--bs-primary) calc(var(--qbat-fill, 0) * 1%), var(--bs-secondary-bg) 0);
+}
+
+.qbat-assembler .qbat-ring-inner {
+    width: 4.8rem;
+    height: 4.8rem;
+    border-radius: 50%;
+    background-color: var(--bs-body-bg);
+}
+
+.qbat-studio .qbat-bullet {
+    display: inline-block;
+    width: 1rem;
+}
+
+/* Keep the three inspector tabs on one line. */
+.qbat-drawer .nav-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+}
+
+.qbat-drawer .nav-tabs .nav-link {
+    padding: .4rem .6rem;
+    font-size: .875rem;
+    white-space: nowrap;
+}

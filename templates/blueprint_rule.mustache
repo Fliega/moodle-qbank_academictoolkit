@@ -1,0 +1,87 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qbank_academictoolkit/blueprint_rule
+
+    One rule of the blueprint builder, rendered by JavaScript.
+
+    Copyright 2026 Fliega {@link https://github.com/Fliega}
+    Author Fliega
+
+    Example context (json):
+    {"index": 0, "number": 1, "label": "Unit 1", "count": 15, "mark": 2, "cooldown": 180, "subcategories": true, "excludetriage": false, "categories": [{"id": 3, "name": "Unit 1", "selected": true}], "outcomes": [{"code": "LO-1", "selected": false}], "blooms": [{"level": 3, "name": "Apply", "checked": true}]}
+}}
+<fieldset class="border rounded p-3 mb-3 qbat-rule" data-region="qbat-rule" data-index="{{index}}">
+    <legend class="fs-6 fw-semibold float-none w-auto px-1 mb-0">{{#str}} rulenumber, qbank_academictoolkit, {{number}} {{/str}}</legend>
+    <div class="row g-2">
+        <div class="col-md-4">
+            <label class="form-label small" for="qbat-r{{index}}-label">{{#str}} rulelabel, qbank_academictoolkit {{/str}}</label>
+            <input class="form-control form-control-sm" id="qbat-r{{index}}-label" data-field="label" value="{{label}}" maxlength="100">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small" for="qbat-r{{index}}-cat">{{#str}} category, question {{/str}}</label>
+            <select class="form-select form-select-sm" id="qbat-r{{index}}-cat" data-field="categoryid">
+                <option value="0">{{#str}} wholebank, qbank_academictoolkit {{/str}}</option>
+                {{#categories}}<option value="{{id}}" {{#selected}}selected{{/selected}}>{{name}}</option>{{/categories}}
+            </select>
+            <div class="form-check small mt-1">
+                <input class="form-check-input" type="checkbox" id="qbat-r{{index}}-sub" data-field="subcategories" {{#subcategories}}checked{{/subcategories}}>
+                <label class="form-check-label" for="qbat-r{{index}}-sub">{{#str}} includesubcategories, question {{/str}}</label>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small" for="qbat-r{{index}}-lo">{{#str}} outcome, qbank_academictoolkit {{/str}}</label>
+            <select class="form-select form-select-sm" id="qbat-r{{index}}-lo" data-field="outcomecode">
+                <option value="">{{#str}} anyoutcome, qbank_academictoolkit {{/str}}</option>
+                {{#outcomes}}<option value="{{code}}" {{#selected}}selected{{/selected}}>{{code}}</option>{{/outcomes}}
+            </select>
+        </div>
+        <div class="col-12">
+            <span class="form-label small d-block">{{#str}} bloomlevel, qbank_academictoolkit {{/str}}</span>
+            {{#blooms}}
+            <div class="form-check form-check-inline small">
+                <input class="form-check-input" type="checkbox" id="qbat-r{{index}}-b{{level}}" data-field="bloom" value="{{level}}" {{#checked}}checked{{/checked}}>
+                <label class="form-check-label" for="qbat-r{{index}}-b{{level}}">{{name}}</label>
+            </div>
+            {{/blooms}}
+        </div>
+        <div class="col-4 col-md-2">
+            <label class="form-label small" for="qbat-r{{index}}-count">{{#str}} rulecount, qbank_academictoolkit {{/str}}</label>
+            <input type="number" min="1" max="200" class="form-control form-control-sm" id="qbat-r{{index}}-count" data-field="count" value="{{count}}"
+                   aria-describedby="qbat-r{{index}}-count-err">
+            <div class="invalid-feedback" id="qbat-r{{index}}-count-err"></div>
+        </div>
+        <div class="col-4 col-md-2">
+            <label class="form-label small" for="qbat-r{{index}}-mark">{{#str}} rulemark, qbank_academictoolkit {{/str}}</label>
+            <input type="number" min="0" step="0.5" class="form-control form-control-sm" id="qbat-r{{index}}-mark" data-field="mark" value="{{mark}}">
+        </div>
+        <div class="col-4 col-md-2">
+            <label class="form-label small" for="qbat-r{{index}}-cd">{{#str}} rulecooldown, qbank_academictoolkit {{/str}}</label>
+            <input type="number" min="0" max="3650" class="form-control form-control-sm" id="qbat-r{{index}}-cd" data-field="cooldown_days" value="{{cooldown}}">
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+            <div class="form-check small">
+                <input class="form-check-input" type="checkbox" id="qbat-r{{index}}-tr" data-field="excludetriage" {{#excludetriage}}checked{{/excludetriage}}>
+                <label class="form-check-label" for="qbat-r{{index}}-tr">{{#str}} excludetriage, qbank_academictoolkit {{/str}}</label>
+            </div>
+        </div>
+        <div class="col-md-3 d-flex align-items-end justify-content-end">
+            <button type="button" class="btn btn-sm btn-outline-danger" data-action="qbat-remove-rule">{{#str}} removerule, qbank_academictoolkit {{/str}}</button>
+        </div>
+    </div>
+    <div class="mt-2 qbat-meter" data-region="qbat-meter" aria-live="polite"></div>
+</fieldset>

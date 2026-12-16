@@ -1,0 +1,56 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qbank_academictoolkit/purpose_strip
+
+    Bank purpose strip above the question list: purpose switcher, KPI pills and toggles.
+
+    Copyright 2026 Fliega {@link https://github.com/Fliega}
+    Author Fliega
+
+    Example context (json):
+    {"contextid": 55, "cmid": 9, "purposes": [{"key": "general", "label": "General", "help": "Everyday banks", "active": true, "disabled": false}], "featuremap": "{}", "allfeatures": "[]", "locked": false, "policyname": null, "canconfigure": true, "triage": 6, "hastriage": true, "myreview": 2, "linterrors": 1, "expandall": false, "psychoactive": true, "toolkiturl": "#", "triageurl": "#", "reviewurl": "#", "linterrorurl": "#", "canapprove": true}
+}}
+<div class="qbat-strip w-100 border rounded p-2 mb-2 d-flex flex-wrap align-items-center gap-2" id="qbat-strip-{{uniqid}}"
+     data-region="qbat-strip" data-contextid="{{contextid}}" data-featuremap="{{featuremap}}" data-allfeatures="{{allfeatures}}">
+    <span class="fw-semibold small text-body-secondary me-1" id="qbat-purpose-label-{{uniqid}}">{{#str}} bankpurpose, qbank_academictoolkit {{/str}}</span>
+    <div class="btn-group btn-group-sm qbat-purpose-switch" role="radiogroup" aria-labelledby="qbat-purpose-label-{{uniqid}}">
+        {{#purposes}}
+        <button type="button" class="btn {{#active}}btn-primary{{/active}}{{^active}}btn-outline-secondary{{/active}}"
+                role="radio" aria-checked="{{#active}}true{{/active}}{{^active}}false{{/active}}"
+                data-action="qbat-set-purpose" data-purpose="{{key}}" title="{{help}}" {{#disabled}}disabled{{/disabled}}>{{label}}</button>
+        {{/purposes}}
+    </div>
+    {{#locked}}
+    <span class="badge text-bg-secondary" title="{{#policyname}}{{#str}} lockedbypolicy, qbank_academictoolkit, {{policyname}} {{/str}}{{/policyname}}{{^policyname}}{{#str}} lockedbyadmin, qbank_academictoolkit {{/str}}{{/policyname}}">
+        {{#pix}} i/lock, core {{/pix}}{{#str}} locked, qbank_academictoolkit {{/str}}</span>
+    {{/locked}}
+    <div class="d-flex flex-wrap gap-1 ms-md-auto align-items-center">
+        <a class="badge rounded-pill text-bg-warning text-decoration-none qbat-feature-psychometrics{{^psychoactive}} d-none{{/psychoactive}}" href="{{triageurl}}">
+            {{#str}} kpitriage, qbank_academictoolkit, {{triage}} {{/str}}</a>
+        {{#canapprove}}
+        <a class="badge rounded-pill text-bg-info text-decoration-none" href="{{reviewurl}}">{{#str}} kpireview, qbank_academictoolkit, {{myreview}} {{/str}}</a>
+        {{/canapprove}}
+        <a class="badge rounded-pill {{#linterrors}}text-bg-danger{{/linterrors}}{{^linterrors}}text-bg-light border{{/linterrors}} text-decoration-none" href="{{linterrorurl}}">
+            {{#str}} kpilinterrors, qbank_academictoolkit, {{linterrors}} {{/str}}</a>
+        <div class="form-check form-switch mb-0 ms-2">
+            <input class="form-check-input" type="checkbox" role="switch" id="qbat-expandall-{{uniqid}}" data-action="qbat-expand-all" {{#expandall}}checked{{/expandall}}>
+            <label class="form-check-label small" for="qbat-expandall-{{uniqid}}">{{#str}} expandall, qbank_academictoolkit {{/str}}</label>
+        </div>
+        <a class="btn btn-sm btn-outline-secondary" href="{{toolkiturl}}">{{#str}} navtitle, qbank_academictoolkit {{/str}}</a>
+    </div>
+</div>

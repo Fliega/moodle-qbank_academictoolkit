@@ -1,0 +1,69 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qbank_academictoolkit/bulk_form
+
+    Confirmation form of the toolkit bulk actions.
+
+    Copyright 2026 Fliega {@link https://github.com/Fliega}
+    Author Fliega
+
+    Example context (json):
+    {"action": "outcomes", "actionurl": "#", "returnurl": "/question/edit.php", "cancelurl": "#", "sesskey": "x", "selected": "1,2", "count": 2, "questions": [{"name": "Q1"}], "more": 0, "isoutcomes": true, "isreview": false, "isretire": false, "outcomes": [{"code": "LO-1", "description": "Describe"}], "blooms": [{"level": 1, "name": "Remember"}], "reviewers": [], "poolname": "Revision pool"}
+}}
+<form method="post" action="{{actionurl}}" class="qbat-bulk qbat-panel">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    <input type="hidden" name="confirm" value="1">
+    <input type="hidden" name="selected" value="{{selected}}">
+    <input type="hidden" name="returnurl" value="{{returnurl}}">
+    <p>{{#str}} bulkselected, qbank_academictoolkit, {{count}} {{/str}}</p>
+    <ul class="small">{{#questions}}<li>{{name}}</li>{{/questions}}{{#more}}<li>{{#str}} andmore, qbank_academictoolkit, {{more}} {{/str}}</li>{{/more}}</ul>
+    {{#isoutcomes}}
+    <div class="form-check mb-2">
+        <input class="form-check-input" type="checkbox" name="changeoutcome" value="1" id="qbat-changeoutcome" checked>
+        <label class="form-check-label" for="qbat-changeoutcome">{{#str}} changeoutcome, qbank_academictoolkit {{/str}}</label>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="qbat-outcomecode">{{#str}} outcome, qbank_academictoolkit {{/str}}</label>
+        <input class="form-control" list="qbat-outcomelist" name="outcomecode" id="qbat-outcomecode" maxlength="64" aria-describedby="qbat-outcomehelp">
+        <datalist id="qbat-outcomelist">{{#outcomes}}<option value="{{code}}">{{description}}</option>{{/outcomes}}</datalist>
+        <div class="form-text" id="qbat-outcomehelp">{{#str}} outcomecodehelp, qbank_academictoolkit {{/str}}</div>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="qbat-bloomlevel">{{#str}} bloomlevel, qbank_academictoolkit {{/str}}</label>
+        <select class="form-select" name="bloomlevel" id="qbat-bloomlevel">
+            <option value="-1">{{#str}} keepunchanged, qbank_academictoolkit {{/str}}</option>
+            <option value="0">{{#str}} bloomnone, qbank_academictoolkit {{/str}}</option>
+            {{#blooms}}<option value="{{level}}">{{name}}</option>{{/blooms}}
+        </select>
+    </div>
+    {{/isoutcomes}}
+    {{#isreview}}
+    <div class="mb-3">
+        <label class="form-label" for="qbat-reviewer">{{#str}} reviewer, qbank_academictoolkit {{/str}}</label>
+        <select class="form-select" name="reviewerid" id="qbat-reviewer">
+            <option value="0">{{#str}} noreviewer, qbank_academictoolkit {{/str}}</option>
+            {{#reviewers}}<option value="{{id}}">{{name}}</option>{{/reviewers}}
+        </select>
+    </div>
+    {{/isreview}}
+    {{#isretire}}
+    <div class="alert alert-warning">{{#str}} retireconfirm, qbank_academictoolkit, {{poolname}} {{/str}}</div>
+    {{/isretire}}
+    <button type="submit" class="btn btn-primary">{{#str}} confirm {{/str}}</button>
+    <a class="btn btn-secondary" href="{{cancelurl}}">{{#str}} cancel {{/str}}</a>
+</form>

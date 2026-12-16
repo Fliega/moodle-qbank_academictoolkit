@@ -1,0 +1,108 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qbank_academictoolkit/assembler
+
+    Exam assembler: saved blueprints, rule builder with live pool meter and the assemble form.
+
+    Copyright 2026 Fliega {@link https://github.com/Fliega}
+    Author Fliega
+
+    Example context (json):
+    {"cmid": 9, "actionurl": "#", "sesskey": "x", "blueprints": [{"id": 1, "name": "Final exam", "rulecount": 3, "questioncount": 40, "rulesjson": "[]", "modified": "1 Dec"}], "hasblueprints": true, "quizzes": [{"cmid": 4, "name": "Final", "disabled": false}], "hasquizzes": true, "config": "{}", "createquizurl": "#"}
+}}
+<div id="qbat-assembler" class="qbat-assembler" data-config="{{config}}">
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="qbat-panel">
+            <h3 class="qbat-panel-title">{{#str}} blueprints, qbank_academictoolkit {{/str}}</h3>
+            {{#hasblueprints}}
+            <ul class="list-group mb-3">
+                {{#blueprints}}
+                <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+                    <div>
+                        <button type="button" class="btn btn-link p-0 text-start" data-action="qbat-load-blueprint" data-id="{{id}}"
+                                data-name="{{name}}" data-rules="{{rulesjson}}">{{name}}</button>
+                        <div class="small text-body-secondary">{{#str}} blueprintsummary, qbank_academictoolkit, {"rules": {{rulecount}}, "questions": {{questioncount}}} {{/str}} · {{modified}}</div>
+                    </div>
+                    <form method="post" action="{{actionurl}}">
+                        <input type="hidden" name="sesskey" value="{{sesskey}}">
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="blueprintid" value="{{id}}">
+                        <button type="submit" class="btn btn-sm btn-outline-danger" data-confirmation="modal"
+                                data-confirmation-title-str='["delete", "core"]'
+                                data-confirmation-content-str='["blueprintdeleteconfirm", "qbank_academictoolkit"]'
+                                data-confirmation-yes-button-str='["delete", "core"]'
+                                aria-label="{{#str}} deleteblueprintx, qbank_academictoolkit, {{name}} {{/str}}">{{#pix}} t/delete, core {{/pix}}</button>
+                    </form>
+                </li>
+                {{/blueprints}}
+            </ul>
+            {{/hasblueprints}}
+            {{^hasblueprints}}<p class="text-body-secondary">{{#str}} noblueprints, qbank_academictoolkit {{/str}}</p>{{/hasblueprints}}
+            <button type="button" class="btn btn-outline-primary btn-sm" data-action="qbat-new-blueprint">{{#pix}} t/add, core {{/pix}}{{#str}} newblueprint, qbank_academictoolkit {{/str}}</button>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <form class="qbat-panel" method="post" action="{{actionurl}}" data-region="qbat-blueprint-form" novalidate>
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <input type="hidden" name="blueprintid" value="0" data-region="qbat-blueprint-id">
+                <input type="hidden" name="rules" value="[]" data-region="qbat-rules-json">
+                <h3 class="qbat-panel-title"><span class="qbat-stepno" aria-hidden="true">1</span>{{#str}} assemblerstep1, qbank_academictoolkit {{/str}}</h3>
+                <div class="mb-3">
+                    <label class="form-label" for="qbat-bp-name">{{#str}} blueprintname, qbank_academictoolkit {{/str}}</label>
+                    <input type="text" class="form-control" id="qbat-bp-name" name="name" maxlength="255" data-region="qbat-blueprint-name">
+                </div>
+                <div class="qbat-summary mb-3" data-region="qbat-summary" aria-live="polite">
+                    <div class="d-flex flex-wrap align-items-center gap-4">
+                        <div class="qbat-ring d-flex align-items-center justify-content-center" data-region="qbat-ring" style="--qbat-fill: 0">
+                            <div class="qbat-ring-inner d-flex flex-column align-items-center justify-content-center">
+                                <span class="fw-bold" data-region="qbat-ring-value">0 / 0</span>
+                                <span class="small text-body-secondary">{{#str}} summaryfillable, qbank_academictoolkit {{/str}}</span>
+                            </div>
+                        </div>
+                        <dl class="mb-0 small">
+                            <dt>{{#str}} summarymarks, qbank_academictoolkit {{/str}}</dt>
+                            <dd data-region="qbat-summary-marks">0</dd>
+                            <dt>{{#str}} summarybalance, qbank_academictoolkit {{/str}}</dt>
+                            <dd class="mb-0" data-region="qbat-summary-balance">-</dd>
+                        </dl>
+                    </div>
+                </div>
+                <div data-region="qbat-rules" class="mb-2"></div>
+                <div data-region="qbat-errors" class="alert alert-danger d-none" role="alert"></div>
+                <button type="button" class="btn btn-sm btn-outline-secondary mb-3" data-action="qbat-add-rule">{{#str}} addrule, qbank_academictoolkit {{/str}}</button>
+                <div class="d-flex flex-wrap align-items-center gap-2 border-top pt-3" aria-live="polite">
+                    <span data-region="qbat-total" class="me-auto fw-semibold"></span>
+                    <button type="submit" class="btn btn-secondary" name="action" value="save">{{#str}} saveblueprint, qbank_academictoolkit {{/str}}</button>
+                </div>
+                <h3 class="qbat-panel-title mt-4"><span class="qbat-stepno" aria-hidden="true">2</span>{{#str}} assemblerstep2, qbank_academictoolkit {{/str}}</h3>
+                <div class="d-flex flex-wrap align-items-end gap-2">
+                    <div>
+                        <label class="form-label" for="qbat-quiz">{{#str}} targetquiz, qbank_academictoolkit {{/str}}</label>
+                        <select class="form-select" id="qbat-quiz" name="quizcmid" data-region="qbat-quiz">
+                            <option value="0">{{#str}} choosedots {{/str}}</option>
+                            {{#quizzes}}<option value="{{cmid}}" {{#disabled}}disabled{{/disabled}}>{{name}}{{#disabled}} ({{#str}} hasattempts, qbank_academictoolkit {{/str}}){{/disabled}}</option>{{/quizzes}}
+                        </select>
+                    </div>
+                    <a class="btn btn-link" href="{{createquizurl}}">{{#str}} createquiz, qbank_academictoolkit {{/str}}</a>
+                    <button type="submit" class="btn btn-primary" name="action" value="assemble" data-region="qbat-assemble">{{#str}} assemble, qbank_academictoolkit {{/str}}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

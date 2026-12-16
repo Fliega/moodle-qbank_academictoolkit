@@ -1,0 +1,96 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qbank_academictoolkit/coverage_matrix
+
+    Learning outcome by Bloom level coverage heatmap.
+
+    Copyright 2026 Fliega {@link https://github.com/Fliega}
+    Author Fliega
+
+    Example context (json):
+    {"rows": [{"code": "LO-1", "description": "Describe", "cells": [{"bloom": 1, "bloomname": "Remember", "count": 0, "target": 3, "state": "empty", "statelabel": "No questions", "filterurl": "#", "pretagurl": "#"}], "nobloom": 0, "rowtotal": 0, "rowtarget": 18, "status": "gap", "statuslabel": "Critical gap", "statusstyle": "danger"}], "blooms": [{"name": "Remember", "level": 1}], "hasrows": true, "untagged": 12, "total": 50, "target": 3, "covered": 33.3, "outcomecovered": 80, "higherorder": 64, "gaps": 2, "untaggedurl": "#", "csvurl": "#", "pdfurl": "#", "settingsurl": "#"}
+}}
+<div class="qbat-coverage">
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-xl-3"><div class="qbat-kpi-card qbat-accent-success h-100">
+            <div class="qbat-kpi-label">{{#str}} kpioutcomecoverage, qbank_academictoolkit {{/str}}</div>
+            <div class="qbat-kpi-value">{{outcomecovered}} %</div>
+        </div></div>
+        <div class="col-6 col-xl-3"><div class="qbat-kpi-card qbat-accent-primary h-100">
+            <div class="qbat-kpi-label">{{#str}} kpihigherorder, qbank_academictoolkit {{/str}}</div>
+            <div class="qbat-kpi-value">{{higherorder}} %</div>
+        </div></div>
+        <div class="col-6 col-xl-3"><div class="qbat-kpi-card {{#gaps}}qbat-accent-danger{{/gaps}}{{^gaps}}qbat-accent-success{{/gaps}} h-100">
+            <div class="qbat-kpi-label">{{#str}} kpigaps, qbank_academictoolkit {{/str}}</div>
+            <div class="qbat-kpi-value">{{gaps}}</div>
+        </div></div>
+        <div class="col-6 col-xl-3"><div class="qbat-kpi-card qbat-accent-secondary h-100">
+            <div class="qbat-kpi-label">{{#str}} kpiready, qbank_academictoolkit {{/str}}</div>
+            <div class="qbat-kpi-value">{{total}}</div>
+            <a class="qbat-kpi-note" href="{{untaggedurl}}">{{#str}} untaggedcount, qbank_academictoolkit, {{untagged}} {{/str}}</a>
+        </div></div>
+    </div>
+    <div class="qbat-panel">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <h3 class="qbat-panel-title mb-0 me-auto">{{#str}} coveragegrid, qbank_academictoolkit {{/str}}</h3>
+        <a class="btn btn-sm btn-outline-secondary" href="{{csvurl}}">{{#pix}} t/download, core {{/pix}}{{#str}} exportcsv, qbank_academictoolkit {{/str}}</a>
+        <a class="btn btn-sm btn-outline-secondary" href="{{pdfurl}}">{{#pix}} f/pdf, core {{/pix}}{{#str}} exportpdf, qbank_academictoolkit {{/str}}</a>
+    </div>
+    {{#hasrows}}
+    <div class="table-responsive">
+    <table class="table table-bordered align-middle text-center qbat-heatmap mb-2">
+        <caption class="small text-body-secondary pt-0">{{#str}} coveragecaption, qbank_academictoolkit, {{target}} {{/str}}</caption>
+        <thead><tr><th scope="col" class="text-start">{{#str}} outcome, qbank_academictoolkit {{/str}}</th>
+            {{#blooms}}<th scope="col">{{name}}<div><span class="badge rounded-pill text-bg-light border fw-normal">{{#str}} bloomn, qbank_academictoolkit, {{level}} {{/str}}</span></div></th>{{/blooms}}<th scope="col">{{#str}} total {{/str}}</th><th scope="col">{{#str}} status {{/str}}</th></tr></thead>
+        <tbody>
+        {{#rows}}
+        <tr>
+            <th scope="row" class="text-start"><span class="fw-semibold">{{code}}</span>{{#description}}<div class="small text-body-secondary fw-normal">{{description}}</div>{{/description}}</th>
+            {{#cells}}
+            <td class="p-0 qbat-cell qbat-cell-{{state}}">
+                <div class="dropdown">
+                    <button class="btn btn-sm w-100 h-100 rounded-0 qbat-cell-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false"
+                            aria-label="{{#str}} cellaria, qbank_academictoolkit, {"code": "{{code}}", "bloom": "{{bloomname}}", "count": {{count}}, "target": {{target}}} {{/str}}">
+                        <span class="fw-semibold">{{count}}</span><span class="small"> / {{target}}</span>
+                        <span class="visually-hidden">{{statelabel}}</span>
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{{filterurl}}">{{#str}} cellshow, qbank_academictoolkit {{/str}}</a></li>
+                        {{#pretagurl}}<li><a class="dropdown-item" href="{{pretagurl}}">{{#str}} cellcreate, qbank_academictoolkit {{/str}}</a></li>{{/pretagurl}}
+                    </ul>
+                </div>
+            </td>
+            {{/cells}}
+            <td>{{rowtotal}} / {{rowtarget}}{{#nobloom}}<div class="small text-body-secondary">{{#str}} nobloomcount, qbank_academictoolkit, {{nobloom}} {{/str}}</div>{{/nobloom}}</td>
+            <td><span class="badge text-bg-{{statusstyle}}">{{statuslabel}}</span></td>
+        </tr>
+        {{/rows}}
+        </tbody>
+    </table>
+    </div>
+    <ul class="list-inline small">
+        <li class="list-inline-item"><span class="qbat-legend qbat-cell-empty"></span> {{#str}} cellstate_empty, qbank_academictoolkit {{/str}}</li>
+        <li class="list-inline-item"><span class="qbat-legend qbat-cell-low"></span> {{#str}} cellstate_low, qbank_academictoolkit {{/str}}</li>
+        <li class="list-inline-item"><span class="qbat-legend qbat-cell-met"></span> {{#str}} cellstate_met, qbank_academictoolkit {{/str}}</li>
+    </ul>
+    {{/hasrows}}
+    {{^hasrows}}
+    <div class="alert alert-info">{{#str}} nooutcomes, qbank_academictoolkit, {{settingsurl}} {{/str}}</div>
+    {{/hasrows}}
+    </div>
+</div>

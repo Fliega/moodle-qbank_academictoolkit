@@ -1,0 +1,62 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qbank_academictoolkit/page_header
+
+    Shared header of every toolkit page: bank name, purpose, intro and toolkit tabs.
+
+    Copyright 2026 Fliega {@link https://github.com/Fliega}
+    Author Fliega
+
+    Example context (json):
+    {"title": "Coverage matrix", "intro": "See which outcomes have enough questions.", "icon": "", "bankname": "Grundlagen der Statistik bank", "purpose": "High-stakes exam", "purposestyle": "qbat-purpose-highstakes_exam", "locked": true, "lockreason": "Locked by policy Faculty exams", "backurl": "#", "backlabel": "Back to the question bank", "hastabs": true, "tabs": [{"key": "overview", "label": "Overview", "description": "Health and next steps", "icon": "", "url": "#", "active": true}]}
+}}
+<header class="qbat-header mb-4">
+    <div class="qbat-header-main d-flex flex-wrap align-items-start gap-3">
+        <div class="qbat-header-iconwrap flex-shrink-0" aria-hidden="true">{{{icon}}}</div>
+        <div class="flex-grow-1 qbat-header-text">
+            <div class="small text-body-secondary qbat-eyebrow">
+                {{#str}} navtitle, qbank_academictoolkit {{/str}}
+                {{#bankname}}<span aria-hidden="true">&middot;</span>
+                <span class="fw-semibold">{{bankname}}</span>{{/bankname}}
+            </div>
+            <h2 class="h3 mb-1">{{title}}</h2>
+            <p class="mb-0 text-body-secondary">{{intro}}</p>
+        </div>
+        <div class="d-flex flex-column align-items-md-end gap-2 qbat-header-side">
+            {{#purpose}}
+            <div class="d-flex align-items-center gap-1">
+                <span class="small text-body-secondary">{{#str}} bankpurpose, qbank_academictoolkit {{/str}}</span>
+                <span class="badge rounded-pill qbat-purpose {{purposestyle}}">{{purpose}}</span>
+                {{#locked}}<span class="badge rounded-pill text-bg-secondary" title="{{lockreason}}">{{#pix}} i/lock, core {{/pix}}<span class="visually-hidden">{{lockreason}}</span></span>{{/locked}}
+            </div>
+            {{/purpose}}
+            {{#backurl}}<a class="btn btn-sm btn-outline-primary" href="{{backurl}}">{{#pix}} t/left, core {{/pix}}{{backlabel}}</a>{{/backurl}}
+        </div>
+    </div>
+    {{#hastabs}}
+    <nav class="qbat-tabs" aria-label="{{#str}} navtitle, qbank_academictoolkit {{/str}}">
+        <ul class="nav nav-underline flex-nowrap">
+            {{#tabs}}
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center gap-1{{#active}} active{{/active}}" href="{{url}}" title="{{description}}" {{#active}}aria-current="page"{{/active}}>{{{icon}}}<span>{{label}}</span></a>
+            </li>
+            {{/tabs}}
+        </ul>
+    </nav>
+    {{/hastabs}}
+</header>

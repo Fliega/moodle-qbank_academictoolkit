@@ -1,0 +1,48 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qbank_academictoolkit/psychometric_cell
+
+    Facility and discrimination bars with triage and cool-down flags.
+
+    Copyright 2026 Fliega {@link https://github.com/Fliega}
+    Author Fliega
+
+    Example context (json):
+    {"hasstats": true, "attempts": 212, "facility": "64", "facilitywidth": 64, "disc": "0.12", "discwidth": 56, "disclow": true, "triage": true, "cooldown": true, "cooldownuntil": "14 March 2027", "cooldowndays": 90}
+}}
+<div class="qbat-psycho small">
+    {{#hasstats}}
+    <div class="qbat-spark" title="{{#str}} facilitytitle, qbank_academictoolkit, {{facility}} {{/str}}">
+        <span class="qbat-spark-label">{{#str}} facilityshort, qbank_academictoolkit {{/str}}</span>
+        <span class="qbat-spark-track" aria-hidden="true"><span class="qbat-spark-bar" style="width: {{facilitywidth}}%"></span></span>
+        <span class="qbat-spark-value">{{facility}} %</span>
+    </div>
+    <div class="qbat-spark{{#disclow}} qbat-spark-low{{/disclow}}" title="{{#str}} disctitle, qbank_academictoolkit, {{disc}} {{/str}}">
+        <span class="qbat-spark-label">{{#str}} discshort, qbank_academictoolkit {{/str}}</span>
+        <span class="qbat-spark-track" aria-hidden="true"><span class="qbat-spark-bar" style="width: {{discwidth}}%"></span></span>
+        <span class="qbat-spark-value">{{disc}}</span>
+    </div>
+    <span class="visually-hidden">{{#str}} attemptsbehind, qbank_academictoolkit, {{attempts}} {{/str}}</span>
+    {{/hasstats}}
+    {{^hasstats}}<span class="text-body-secondary">{{#str}} nostats, qbank_academictoolkit {{/str}}</span>{{/hasstats}}
+    <div class="d-flex flex-wrap gap-1 mt-1">
+        {{#triage}}<span class="badge text-bg-warning">{{#str}} needstriage, qbank_academictoolkit {{/str}}</span>{{/triage}}
+        {{#cooldown}}<span class="badge text-bg-info qbat-feature-cooldown" title="{{#str}} cooldownuntil, qbank_academictoolkit, {{cooldownuntil}} {{/str}}">
+            {{#pix}} i/lock, core {{/pix}}{{#str}} cooldowndays, qbank_academictoolkit, {{cooldowndays}} {{/str}}</span>{{/cooldown}}
+    </div>
+</div>

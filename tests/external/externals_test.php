@@ -25,14 +25,6 @@ defined('MOODLE_INTERNAL') || die();
 global $CFG;
 require_once($CFG->dirroot . '/question/bank/academictoolkit/tests/toolkit_test_helper.php');
 
-/**
- * External functions, called the way the AJAX service calls them.
- *
- * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
- * @author     Fliega
- * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- */
 #[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\external\set_bank_purpose::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\external\get_xray::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\external\get_lint_report::class)]
@@ -42,6 +34,23 @@ require_once($CFG->dirroot . '/question/bank/academictoolkit/tests/toolkit_test_
 #[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\external\get_pool_depth::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\external\question_helper::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\external\set_classification::class)]
+/**
+ * External functions, called the way the AJAX service calls them.
+ *
+ * @package    qbank_academictoolkit
+ * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @author     Fliega
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \qbank_academictoolkit\external\set_bank_purpose
+ * @covers     \qbank_academictoolkit\external\get_xray
+ * @covers     \qbank_academictoolkit\external\get_lint_report
+ * @covers     \qbank_academictoolkit\external\quickfix_alt_text
+ * @covers     \qbank_academictoolkit\external\review_item
+ * @covers     \qbank_academictoolkit\external\get_usage
+ * @covers     \qbank_academictoolkit\external\get_pool_depth
+ * @covers     \qbank_academictoolkit\external\question_helper
+ * @covers     \qbank_academictoolkit\external\set_classification
+ */
 final class externals_test extends \advanced_testcase {
     use toolkit_test_helper;
 

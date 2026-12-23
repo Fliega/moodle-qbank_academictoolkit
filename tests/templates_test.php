@@ -16,6 +16,7 @@
 
 namespace qbank_academictoolkit;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\output\renderer::class)]
 /**
  * Renders every template with its documented example context.
  *
@@ -26,8 +27,8 @@ namespace qbank_academictoolkit;
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \qbank_academictoolkit\output\renderer
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\output\renderer::class)]
 final class templates_test extends \advanced_testcase {
     /**
      * Each template renders its example without debugging output.

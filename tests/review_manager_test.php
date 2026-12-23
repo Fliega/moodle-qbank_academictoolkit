@@ -25,6 +25,8 @@ defined('MOODLE_INTERNAL') || die();
 
 require_once(__DIR__ . '/toolkit_test_helper.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\manager\review_manager::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\actions\bulk_review_action::class)]
 /**
  * Tests of the review workflow and retirement.
  *
@@ -32,8 +34,9 @@ require_once(__DIR__ . '/toolkit_test_helper.php');
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \qbank_academictoolkit\manager\review_manager
+ * @covers     \qbank_academictoolkit\actions\bulk_review_action
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\manager\review_manager::class)]
 final class review_manager_test extends \advanced_testcase {
     use toolkit_test_helper;
 
@@ -113,5 +116,21 @@ final class review_manager_test extends \advanced_testcase {
         ));
         $this->assertSame('draft', $DB->get_field('question_versions', 'status', ['questionid' => $q2->id]));
         $this->assertCount(1, array_filter($sink->get_events(), fn($e) => $e instanceof event\questions_retired));
+    }
+
+    /**
+     * The bulk action is offered to people who can edit questions, not to everybody who sees the toolkit.
+     */
+    public function test_bulk_review_needs_edit_rights(): void {
+        $this->resetAfterTest();
+        $this->create_bank();
+        $assistant = $this->getDataGenerator()->create_and_enrol($this->course, 'teacher');
+        $teacher = $this->getDataGenerator()->create_and_enrol($this->course, 'editingteacher');
+        $action = new actions\bulk_review_action($this->createStub(\core_question\local\bank\view::class));
+        $capabilities = $action->get_bulk_action_capabilities();
+
+        $this->assertTrue(has_capability('qbank/academictoolkit:view', $this->bankcontext, $assistant));
+        $this->assertFalse(has_any_capability($capabilities, $this->bankcontext, $assistant));
+        $this->assertTrue(has_any_capability($capabilities, $this->bankcontext, $teacher));
     }
 }

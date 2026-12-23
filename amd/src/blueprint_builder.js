@@ -22,6 +22,9 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+/* eslint-disable camelcase */
+// The keys of a rule are the names the web service expects.
+
 import {getPoolDepth} from './repository';
 import Templates from 'core/templates';
 import Notification from 'core/notification';
@@ -140,7 +143,8 @@ const updateSummary = async(results = null) => {
             return;
         }
         levels.forEach((level) => {
-            const band = level <= 2 ? 'lower' : (level <= 4 ? 'middle' : 'higher');
+            const upper = level <= 4 ? 'middle' : 'higher';
+            const band = level <= 2 ? 'lower' : upper;
             bands[band] += (r.count || 0) / levels.length;
         });
     });
@@ -168,7 +172,7 @@ const showDepth = async(results) => {
         }
         const text = await getString('pooldepth_' + result.state, 'qbank_academictoolkit',
             {requested: result.requested, eligible: result.eligible});
-        const style = {healthy: 'success', tight: 'warning', short: 'danger'}[result.state];
+        const style = {'healthy': 'success', 'tight': 'warning', 'short': 'danger'}[result.state];
         const width = Math.min(100, result.requested ? Math.round(100 * result.eligible / (result.requested * 2)) : 0);
         meter.innerHTML = '';
         const bar = document.createElement('div');

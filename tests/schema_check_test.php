@@ -23,6 +23,7 @@ defined('MOODLE_INTERNAL') || die();
 global $CFG;
 require_once($CFG->libdir . '/ddllib.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\local\schema_check::class)]
 /**
  * Installed schema matches install.xml, and the upgrade reconcile step repairs a foreign schema.
  *
@@ -30,8 +31,8 @@ require_once($CFG->libdir . '/ddllib.php');
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \qbank_academictoolkit\local\schema_check
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\local\schema_check::class)]
 final class schema_check_test extends \advanced_testcase {
     public function test_installed_columns_match_install_xml(): void {
         global $CFG, $DB;

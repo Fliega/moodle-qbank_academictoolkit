@@ -31,18 +31,6 @@ let maxrows = 100;
 let focusrow = 0;
 
 /**
- * Escape text for HTML.
- *
- * @param {String} text
- * @returns {String}
- */
-const escape = (text) => {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
-};
-
-/**
  * Split pasted or uploaded text into rows of cells (tab separated wins over commas).
  *
  * @param {String} text
@@ -53,7 +41,8 @@ export const parseTable = (text) => {
     if (!lines.length) {
         return [];
     }
-    const delimiter = lines[0].includes('\t') ? '\t' : (lines[0].includes(';') && !lines[0].includes(',') ? ';' : ',');
+    const separator = lines[0].includes(';') && !lines[0].includes(',') ? ';' : ',';
+    const delimiter = lines[0].includes('\t') ? '\t' : separator;
     return lines.map((line) => {
         const cells = [];
         let cell = '';
@@ -172,20 +161,74 @@ const validate = async() => {
 };
 
 /**
+ * Fill the placeholders of the question with the values of a row.
+ *
+ * Values are only ever written as text or as attribute values, never parsed as HTML. Attributes that hold code or
+ * markup keep their placeholders, and an address that a value turns into a script is removed.
+ *
+ * @param {String} source Question HTML with placeholders
+ * @param {String[]} row
+ * @returns {DocumentFragment}
+ */
+const fillPlaceholders = (source, row) => {
+    const holder = document.createElement('template');
+    holder.innerHTML = source;
+    const pattern = new RegExp(`\\{\\{\\s*(${tokens.join('|')})\\s*\\}\\}`, 'g');
+    const valueOf = (token) => row[tokens.indexOf(token)] ?? '';
+
+    const textnodes = [];
+    const walker = document.createTreeWalker(holder.content);
+    while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (node.nodeType === Node.TEXT_NODE) {
+            textnodes.push(node);
+        }
+        if (node.nodeType !== Node.ELEMENT_NODE) {
+            continue;
+        }
+        [...node.attributes].forEach((attribute) => {
+            const filled = attribute.value.replace(pattern, (match, token) => valueOf(token));
+            if (filled === attribute.value || /^(on|srcdoc$)/i.test(attribute.name)) {
+                return;
+            }
+            // Browsers ignore spaces and control characters in the scheme of an address.
+            if (/^(javascript|vbscript|data):/i.test(filled.replace(/[^\x21-\x7e]/g, ''))) {
+                node.removeAttribute(attribute.name);
+                return;
+            }
+            attribute.value = filled;
+        });
+    }
+    textnodes.forEach((node) => {
+        // Every second part is the name of a placeholder.
+        const parts = node.data.split(pattern);
+        if (parts.length > 1) {
+            node.replaceWith(...parts.map((part, i) => {
+                if (i % 2 === 0) {
+                    return part;
+                }
+                const mark = document.createElement('mark');
+                mark.textContent = valueOf(part);
+                return mark;
+            }));
+        }
+    });
+    return holder.content;
+};
+
+/**
  * Show the question text with the values of the focused row.
  */
 const preview = async() => {
     const rows = readRows();
     const source = root.querySelector('[data-region="qbat-preview-source"]').innerHTML;
     const row = rows[focusrow] ?? rows[0];
-    let html = source;
+    const target = root.querySelector('[data-region="qbat-preview"]');
     if (row) {
-        tokens.forEach((token, col) => {
-            const pattern = new RegExp(`\\{\\{\\s*${token}\\s*\\}\\}`, 'g');
-            html = html.replace(pattern, `<mark>${escape(row[col] ?? '')}</mark>`);
-        });
+        target.replaceChildren(fillPlaceholders(source, row));
+    } else {
+        target.innerHTML = source;
     }
-    root.querySelector('[data-region="qbat-preview"]').innerHTML = html;
     root.querySelector('[data-region="qbat-preview-row"]').textContent = row
         ? await getString('previewrow', 'qbank_academictoolkit', Math.min(focusrow, rows.length - 1) + 1) : '';
 };

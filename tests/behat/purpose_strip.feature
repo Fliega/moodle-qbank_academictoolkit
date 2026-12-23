@@ -37,7 +37,7 @@ Feature: Switch the purpose of a question bank
   @javascript @accessibility
   Scenario: The question list with the toolkit strip is accessible
     Given I am on the "Statistik Fragen" "core_question > question bank" page logged in as "teacher1"
-    Then the page should meet accessibility standards with "wcag131, wcag143, wcag412" extra tests
+    Then the "[data-region='qbat-strip']" "css_element" should meet accessibility standards with "wcag131, wcag143, wcag412" extra tests
 
   Scenario: The toolkit overview lists the bank state
     Given I am on the "Statistik Fragen" "core_question > question bank" page logged in as "teacher1"

@@ -23,6 +23,7 @@ defined('MOODLE_INTERNAL') || die();
 
 require_once(__DIR__ . '/toolkit_test_helper.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\manager\variant_cloner::class)]
 /**
  * Tests of the Variant Studio back end.
  *
@@ -30,8 +31,8 @@ require_once(__DIR__ . '/toolkit_test_helper.php');
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \qbank_academictoolkit\manager\variant_cloner
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\manager\variant_cloner::class)]
 final class variant_cloner_test extends \advanced_testcase {
     use toolkit_test_helper;
 

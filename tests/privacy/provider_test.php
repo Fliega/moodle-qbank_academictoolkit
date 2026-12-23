@@ -30,6 +30,7 @@ defined('MOODLE_INTERNAL') || die();
 global $CFG;
 require_once($CFG->dirroot . '/question/bank/academictoolkit/tests/toolkit_test_helper.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\privacy\provider::class)]
 /**
  * Privacy provider tests.
  *
@@ -37,8 +38,8 @@ require_once($CFG->dirroot . '/question/bank/academictoolkit/tests/toolkit_test_
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \qbank_academictoolkit\privacy\provider
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\privacy\provider::class)]
 final class provider_test extends provider_testcase {
     use toolkit_test_helper;
 

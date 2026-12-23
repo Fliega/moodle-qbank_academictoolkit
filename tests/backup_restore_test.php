@@ -27,6 +27,8 @@ require_once($CFG->dirroot . '/backup/util/includes/backup_includes.php');
 require_once($CFG->dirroot . '/backup/util/includes/restore_includes.php');
 require_once($CFG->dirroot . '/question/bank/academictoolkit/tests/toolkit_test_helper.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\backup_qbank_academictoolkit_plugin::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\restore_qbank_academictoolkit_plugin::class)]
 /**
  * Toolkit data survives a course backup and restore.
  *
@@ -34,9 +36,9 @@ require_once($CFG->dirroot . '/question/bank/academictoolkit/tests/toolkit_test_
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \backup_qbank_academictoolkit_plugin
+ * @covers     \restore_qbank_academictoolkit_plugin
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\backup_qbank_academictoolkit_plugin::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\restore_qbank_academictoolkit_plugin::class)]
 final class backup_restore_test extends \advanced_testcase {
     use toolkit_test_helper;
 

@@ -26,6 +26,10 @@ global $CFG;
 require_once($CFG->dirroot . '/question/bank/academictoolkit/tests/toolkit_test_helper.php');
 require_once($CFG->dirroot . '/mod/quiz/locallib.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\task\sync_psychometrics_task::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\task\semester_hygiene_task::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\task\lint_bank_task::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\manager\psychometric_sync::class)]
 /**
  * Scheduled and ad hoc tasks.
  *
@@ -33,11 +37,11 @@ require_once($CFG->dirroot . '/mod/quiz/locallib.php');
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \qbank_academictoolkit\task\sync_psychometrics_task
+ * @covers     \qbank_academictoolkit\task\semester_hygiene_task
+ * @covers     \qbank_academictoolkit\task\lint_bank_task
+ * @covers     \qbank_academictoolkit\manager\psychometric_sync
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\task\sync_psychometrics_task::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\task\semester_hygiene_task::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\task\lint_bank_task::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\manager\psychometric_sync::class)]
 final class tasks_test extends \advanced_testcase {
     use toolkit_test_helper;
 

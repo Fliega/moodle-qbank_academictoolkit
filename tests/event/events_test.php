@@ -23,6 +23,7 @@ defined('MOODLE_INTERNAL') || die();
 global $CFG;
 require_once($CFG->dirroot . '/question/bank/academictoolkit/tests/toolkit_test_helper.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\event\toolkit_event_base::class)]
 /**
  * Every event can be fired, validates its data and describes itself.
  *
@@ -30,8 +31,8 @@ require_once($CFG->dirroot . '/question/bank/academictoolkit/tests/toolkit_test_
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \qbank_academictoolkit\event\toolkit_event_base
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\event\toolkit_event_base::class)]
 final class events_test extends \advanced_testcase {
     use toolkit_test_helper;
 

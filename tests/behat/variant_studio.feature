@@ -29,6 +29,7 @@ Feature: Preview question variants
     Given I am on the "Statistik Fragen" "core_question > question bank" page logged in as "teacher1"
     And I click on "High-stakes exam" "button" in the "[data-region='qbat-strip']" "css_element"
     And I should see "Bank purpose changed to High-stakes exam."
+    And I apply question bank filter "Category" with value "Lagemaße"
     And I choose "Generate variants" action for "Median Frage" in the question bank
     When I set the field with xpath "//*[@data-region='qbat-grid-body']//input" to "\" id=\"broken $& <u>mean</u>"
     Then I should see "$& <u>mean</u>" in the "[data-region='qbat-preview'] mark" "css_element"

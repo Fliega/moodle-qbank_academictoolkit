@@ -42,6 +42,6 @@ class bulk_review_action extends \core_question\local\bank\bulk_action_base {
 
     #[\Override]
     public function get_bulk_action_capabilities(): ?array {
-        return ['qbank/academictoolkit:view'];
+        return ['moodle/question:editall', 'moodle/question:editmine'];
     }
 }

@@ -128,7 +128,7 @@ class review_manager {
             'questionid' => (int)$question->id,
             'userid' => toolkit::actor(),
             'decision' => $decision,
-            'reviewcomment' => $comment === '' ? null : clean_param($comment, PARAM_TEXT),
+            'reviewcomment' => $comment === '' ? null : $comment,
             'timecreated' => time(),
         ]);
     }
@@ -150,7 +150,8 @@ class review_manager {
         if (!$author || $author->deleted || $author->suspended) {
             return;
         }
-        $a = (object)['name' => format_string($question->name), 'comment' => $comment, 'reviewer' => fullname($USER)];
+        $name = format_string($question->name, true, ['escape' => false]);
+        $a = (object)['name' => $name, 'comment' => $comment, 'reviewer' => fullname($USER)];
         $message = new \core\message\message();
         $message->component = toolkit::COMPONENT;
         $message->name = 'reviewdecision';
@@ -163,7 +164,7 @@ class review_manager {
         $message->smallmessage = $message->subject;
         $message->notification = 1;
         $message->contexturl = (new \moodle_url('/question/bank/previewquestion/preview.php', ['id' => $question->id]))->out(false);
-        $message->contexturlname = format_string($question->name);
+        $message->contexturlname = $name;
         message_send($message);
     }
 

@@ -48,6 +48,7 @@ if ((int)$question->contextid !== (int)$context->id) {
 question_require_capability_on($question, 'view');
 $tokens = variant_cloner::find_tokens($question);
 $bankurl = new moodle_url('/question/edit.php', ['cmid' => $cmid]);
+$name = format_string($question->name, true, ['escape' => false]);
 
 if (optional_param('mint', 0, PARAM_BOOL) && confirm_sesskey()) {
     $table = json_decode(required_param('table', PARAM_RAW), true);
@@ -74,7 +75,7 @@ echo page_helper::page_header(
     $cm,
     $context,
     'variants',
-    get_string('variantstudiofor', 'qbank_academictoolkit', format_string($question->name)),
+    get_string('variantstudiofor', 'qbank_academictoolkit', $name),
     get_string('variantstudio_intro', 'qbank_academictoolkit'),
     't/copy',
     false
@@ -87,13 +88,13 @@ foreach ($question->options->answers ?? [] as $answer) {
         'correct' => (float)$answer->fraction > 0,
     ];
 }
-$targetcategory = shorten_text(get_string('variantcategory', 'qbank_academictoolkit', format_string($question->name)), 255);
+$targetcategory = shorten_text(get_string('variantcategory', 'qbank_academictoolkit', $name), 255);
 
 echo $OUTPUT->render_from_template('qbank_academictoolkit/variant_studio', [
     'answers' => $answers,
     'hasanswers' => !empty($answers),
     'targetcategory' => $targetcategory,
-    'name' => format_string($question->name),
+    'name' => $name,
     'questiontext' => format_text(
         question_rewrite_question_preview_urls(
             $question->questiontext,

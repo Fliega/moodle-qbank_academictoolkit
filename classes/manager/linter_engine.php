@@ -204,7 +204,7 @@ class linter_engine {
             }
             $found = true;
             $tag = preg_replace(self::ALT_PATTERN, '', $m[0]);
-            return preg_replace('/^<img\b/i', '<img alt="' . $escaped . '"', $tag, 1);
+            return '<img alt="' . $escaped . '"' . substr($tag, strlen('<img'));
         }, $html);
         if (!$found) {
             throw new \moodle_exception('errorimagenotfound', toolkit::COMPONENT);

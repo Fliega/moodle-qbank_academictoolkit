@@ -155,7 +155,7 @@ class page_helper {
             'title' => $title,
             'intro' => $intro,
             'icon' => $OUTPUT->pix_icon($icon, '', 'core', ['class' => 'qbat-header-icon']),
-            'bankname' => format_string($cm->name, true, ['context' => $context]),
+            'bankname' => format_string($cm->name, true, ['context' => $context, 'escape' => false]),
             'purpose' => get_string('purpose_' . $profile->purpose, toolkit::COMPONENT),
             'purposestyle' => 'qbat-purpose-' . $profile->purpose,
             'locked' => (bool)$profile->locked,
@@ -196,6 +196,21 @@ class page_helper {
     }
 
     /**
+     * Category filter for all questions of a bank, whatever category they are in.
+     *
+     * @param int $contextid bank context
+     * @return array
+     */
+    public static function whole_bank_filter(int $contextid): array {
+        return [
+            'name' => 'category',
+            'jointype' => \core\output\datafilter::JOINTYPE_ANY,
+            'values' => [(int)question_get_top_category($contextid, true)->id],
+            'filteroptions' => ['includesubcategories' => true],
+        ];
+    }
+
+    /**
      * URL of the bank question list with toolkit filters applied.
      *
      * @param int $cmid
@@ -204,15 +219,7 @@ class page_helper {
      * @return \moodle_url
      */
     public static function filtered_bank_url(int $cmid, int $contextid, array $filters): \moodle_url {
-        $category = question_get_default_category($contextid, true);
-        $filter = [
-            'category' => [
-                'name' => 'category',
-                'jointype' => \core\output\datafilter::JOINTYPE_ANY,
-                'values' => [(int)$category->id],
-                'filteroptions' => ['includesubcategories' => true],
-            ],
-        ];
+        $filter = ['category' => self::whole_bank_filter($contextid)];
         foreach ($filters as $key => $values) {
             $filter[$key] = ['name' => $key, 'jointype' => \core\output\datafilter::JOINTYPE_ANY,
                 'values' => array_values($values), 'filteroptions' => []];

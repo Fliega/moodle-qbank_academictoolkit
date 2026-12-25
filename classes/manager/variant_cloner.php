@@ -69,12 +69,13 @@ class variant_cloner {
      * Apply a callback to every string inside a structure, returning a modified deep copy.
      *
      * @param mixed $data
-     * @param callable $callback string => string
+     * @param callable $callback (string, whether it is stored as HTML) => string
+     * @param bool $ishtml whether the data is the content of an HTML field
      * @return mixed
      */
-    protected static function walk($data, callable $callback) {
+    protected static function walk($data, callable $callback, bool $ishtml = false) {
         if (is_string($data)) {
-            return $callback($data);
+            return $callback($data, $ishtml);
         }
         if (is_array($data)) {
             $copy = [];
@@ -86,7 +87,8 @@ class variant_cloner {
         if ($data instanceof \stdClass) {
             $copy = new \stdClass();
             foreach (get_object_vars($data) as $key => $value) {
-                $copy->$key = self::walk($value, $callback);
+                $format = $data->{$key . 'format'} ?? null;
+                $copy->$key = self::walk($value, $callback, $format !== null && (string)$format === FORMAT_HTML);
             }
             return $copy;
         }
@@ -97,14 +99,19 @@ class variant_cloner {
     /**
      * Replace tokens in question data with the values of one row.
      *
+     * Values are plain text, so they are escaped where the question stores HTML.
+     *
      * @param \stdClass $question
      * @param array $values token => value
      * @return \stdClass deep copy with the values applied
      */
     public static function substitute(\stdClass $question, array $values): \stdClass {
-        return self::walk($question, function (string $value) use ($values) {
-            return preg_replace_callback(self::TOKEN_PATTERN, function ($m) use ($values) {
-                return array_key_exists($m[1], $values) ? (string)$values[$m[1]] : $m[0];
+        return self::walk($question, function (string $value, bool $ishtml) use ($values) {
+            return preg_replace_callback(self::TOKEN_PATTERN, function ($m) use ($values, $ishtml) {
+                if (!array_key_exists($m[1], $values)) {
+                    return $m[0];
+                }
+                return $ishtml ? s($values[$m[1]]) : (string)$values[$m[1]];
             }, $value);
         });
     }

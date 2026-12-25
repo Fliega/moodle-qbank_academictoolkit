@@ -91,7 +91,7 @@ $rows = [];
 foreach ($policies as $policy) {
     $rows[] = [
         'id' => $policy->id,
-        'name' => format_string($policy->name),
+        'name' => format_string($policy->name, true, ['escape' => false]),
         'purpose' => $policy->purpose ? get_string('purpose_' . $policy->purpose, 'qbank_academictoolkit') : '',
         'summary' => implode(', ', array_map(fn($k, $v) => get_string('setting_' . $k, 'qbank_academictoolkit') . ': ' .
             (is_bool($v) ? ($v ? get_string('yes') : get_string('no')) : $v), array_keys($policy->config), $policy->config)),
@@ -102,8 +102,8 @@ foreach ($policies as $policy) {
 $assignments = [];
 foreach (policy_manager::get_assignments() as $assignment) {
     $assignments[] = [
-        'category' => format_string($assignment->categoryname),
-        'policy' => format_string($assignment->policyname),
+        'category' => format_string($assignment->categoryname, true, ['escape' => false]),
+        'policy' => format_string($assignment->policyname, true, ['escape' => false]),
         'locked' => (bool)$assignment->locked,
         'unassignurl' => (new moodle_url($url, ['action' => 'unassign', 'categoryid' => $assignment->coursecategoryid,
             'sesskey' => sesskey()]))->out(false),

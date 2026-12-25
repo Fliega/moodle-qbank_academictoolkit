@@ -113,7 +113,7 @@ class question_helper {
         $badge = linter_status_column::badge_context((int)$data->id, $meta->lintstatus, $meta->lintissuesjson);
         return array_merge([
             'questionid' => (int)$data->id,
-            'name' => format_string($data->name, true, ['context' => $context]),
+            'name' => format_string($data->name, true, ['context' => $context, 'escape' => false]),
             'version' => (int)$data->version,
             'status' => (string)$data->status,
             'isdraft' => $data->status === \core_question\local\bank\question_version_status::QUESTION_STATUS_DRAFT,
@@ -144,7 +144,7 @@ class question_helper {
         $current = (string)($meta->outcomecode ?? '');
         $outcomes = [];
         foreach (profile_manager::get_profile($context)->outcomes as $code => $description) {
-            $outcomes[] = ['code' => (string)$code, 'description' => format_string((string)$description),
+            $outcomes[] = ['code' => (string)$code, 'description' => format_string((string)$description, true, ['escape' => false]),
                 'selected' => (string)$code === $current];
         }
         if ($current !== '' && !in_array($current, array_column($outcomes, 'code'), true)) {
@@ -213,7 +213,7 @@ class question_helper {
     public static function report_returns(): \core_external\external_single_structure {
         return new \core_external\external_single_structure([
             'questionid' => new \core_external\external_value(PARAM_INT, 'Question id'),
-            'name' => new \core_external\external_value(PARAM_RAW, 'Formatted question name'),
+            'name' => new \core_external\external_value(PARAM_RAW, 'Question name, plain text'),
             'version' => new \core_external\external_value(PARAM_INT, 'Version number'),
             'status' => new \core_external\external_value(PARAM_ALPHA, 'Core version status'),
             'isdraft' => new \core_external\external_value(PARAM_BOOL, 'Whether the version is a draft'),
@@ -225,7 +225,7 @@ class question_helper {
                 'severity' => new \core_external\external_value(PARAM_ALPHA, 'error or warning'),
                 'style' => new \core_external\external_value(PARAM_ALPHA, 'Badge colour'),
                 'severitylabel' => new \core_external\external_value(PARAM_TEXT, 'Localised severity'),
-                'message' => new \core_external\external_value(PARAM_TEXT, 'Localised message'),
+                'message' => new \core_external\external_value(PARAM_RAW, 'Localised message, plain text'),
                 'fix' => new \core_external\external_value(PARAM_ALPHA, 'Available quick fix, empty for none'),
                 'index' => new \core_external\external_value(PARAM_INT, 'Element index for the fix'),
                 'src' => new \core_external\external_value(PARAM_RAW, 'Image source for alt text fixes'),
@@ -234,7 +234,7 @@ class question_helper {
             'canapprove' => new \core_external\external_value(PARAM_BOOL, 'User may approve or return'),
             'history' => new \core_external\external_multiple_structure(new \core_external\external_single_structure([
                 'decision' => new \core_external\external_value(PARAM_TEXT, 'Decision'),
-                'comment' => new \core_external\external_value(PARAM_TEXT, 'Comment'),
+                'comment' => new \core_external\external_value(PARAM_RAW, 'Comment, plain text'),
                 'user' => new \core_external\external_value(PARAM_TEXT, 'Reviewer'),
                 'time' => new \core_external\external_value(PARAM_TEXT, 'Formatted time'),
             ])),
@@ -242,7 +242,7 @@ class question_helper {
             'outcomecode' => new \core_external\external_value(PARAM_TEXT, 'Current outcome code, empty for none'),
             'outcomes' => new \core_external\external_multiple_structure(new \core_external\external_single_structure([
                 'code' => new \core_external\external_value(PARAM_TEXT, 'Outcome code'),
-                'description' => new \core_external\external_value(PARAM_TEXT, 'Outcome description'),
+                'description' => new \core_external\external_value(PARAM_RAW, 'Outcome description, plain text'),
                 'selected' => new \core_external\external_value(PARAM_BOOL, 'Assigned to this question'),
             ])),
             'blooms' => new \core_external\external_multiple_structure(new \core_external\external_single_structure([
@@ -259,7 +259,7 @@ class question_helper {
             'facility' => new \core_external\external_value(PARAM_TEXT, 'Formatted facility'),
             'discrimination' => new \core_external\external_value(PARAM_TEXT, 'Formatted discrimination index'),
             'options' => new \core_external\external_multiple_structure(new \core_external\external_single_structure([
-                'label' => new \core_external\external_value(PARAM_TEXT, 'Answer text'),
+                'label' => new \core_external\external_value(PARAM_RAW, 'Answer, plain text'),
                 'pct' => new \core_external\external_value(PARAM_FLOAT, 'Selection rate in percent'),
                 'width' => new \core_external\external_value(PARAM_INT, 'Bar width in percent'),
                 'correct' => new \core_external\external_value(PARAM_BOOL, 'Gives credit'),

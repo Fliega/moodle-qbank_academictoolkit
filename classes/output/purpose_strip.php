@@ -19,6 +19,7 @@ namespace qbank_academictoolkit\output;
 use core\output\datafilter;
 use core_question\local\bank\question_version_status;
 use core_question\local\bank\view;
+use qbank_academictoolkit\local\page_helper;
 use qbank_academictoolkit\local\toolkit;
 use qbank_academictoolkit\manager\profile_manager;
 
@@ -60,6 +61,8 @@ class purpose_strip implements \renderable, \templatable {
             return null;
         }
         $filters = (array)$this->qbank->get_pagevars('filter');
+        // The figures count the whole bank, so the list has to show all categories too.
+        $filters['category'] = page_helper::whole_bank_filter((int)$this->context->id);
         $filters[$key] = ['name' => $key, 'jointype' => datafilter::JOINTYPE_ANY, 'values' => $values, 'filteroptions' => []];
         return (new \moodle_url($this->qbank->base_url(), ['filter' => json_encode($filters)]))->out(false);
     }

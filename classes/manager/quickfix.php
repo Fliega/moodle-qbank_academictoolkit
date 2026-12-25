@@ -47,7 +47,7 @@ class quickfix {
      */
     public static function alt_text(int $questionid, int $index, string $alttext): \stdClass {
         global $DB;
-        $alttext = trim(clean_param($alttext, PARAM_TEXT));
+        $alttext = trim($alttext);
         if ($alttext === '' || \core_text::strlen($alttext) > 250) {
             throw new \moodle_exception('erroralttext', toolkit::COMPONENT);
         }

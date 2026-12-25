@@ -91,6 +91,9 @@ final class linter_engine_test extends \advanced_testcase {
         $images = linter_engine::find_images($fixed);
         $this->assertNull($images[0]['alt']);
         $this->assertSame('Circuit "B"', $images[1]['alt']);
+        // Dollar signs and backslashes are text, not references of a pattern.
+        $fixed = linter_engine::set_image_alt($html, 0, 'Price $15 \\1');
+        $this->assertSame('Price $15 \\1', linter_engine::find_images($fixed)[0]['alt']);
         $this->expectException(\moodle_exception::class);
         linter_engine::set_image_alt($html, 5, 'x');
     }

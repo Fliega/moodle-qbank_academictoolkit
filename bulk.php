@@ -112,7 +112,10 @@ $templatecontext = [
     'sesskey' => sesskey(),
     'selected' => implode(',', array_keys($questions)),
     'count' => count($questions),
-    'questions' => array_values(array_map(fn($q) => ['name' => format_string($q->name)], array_slice($questions, 0, 20))),
+    'questions' => array_values(array_map(
+        fn($q) => ['name' => format_string($q->name, true, ['escape' => false])],
+        array_slice($questions, 0, 20)
+    )),
     'more' => max(0, count($questions) - 20),
     'isoutcomes' => $action === 'outcomes',
     'isreview' => $action === 'review',

@@ -34,6 +34,7 @@ require_once($CFG->dirroot . '/question/bank/academictoolkit/tests/toolkit_test_
 #[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\external\get_pool_depth::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\external\question_helper::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\external\set_classification::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\qbank_academictoolkit\output\assembler_page::class)]
 /**
  * External functions, called the way the AJAX service calls them.
  *
@@ -50,6 +51,7 @@ require_once($CFG->dirroot . '/question/bank/academictoolkit/tests/toolkit_test_
  * @covers     \qbank_academictoolkit\external\get_pool_depth
  * @covers     \qbank_academictoolkit\external\question_helper
  * @covers     \qbank_academictoolkit\external\set_classification
+ * @covers     \qbank_academictoolkit\output\assembler_page
  */
 final class externals_test extends \advanced_testcase {
     use toolkit_test_helper;
@@ -213,6 +215,43 @@ final class externals_test extends \advanced_testcase {
         $this->assertSame(212, $data['attempts']);
         $this->assertStringContainsString('72', $data['facility']);
         $this->assertSame(0, $data['quizzes']);
+    }
+
+    /**
+     * Names, answers and comments with "&" and "<" reach the templates as plain text, which escape them once.
+     */
+    public function test_plain_text_with_html_signs(): void {
+        global $DB, $PAGE;
+        $this->getDataGenerator()->create_module('quiz', ['course' => $this->course->id, 'name' => 'R&D']);
+        $q = $this->create_mc(['name' => 'Salt & water', 'status' => 'draft', 'answer' => [
+            ['text' => 'n&lt;30', 'format' => FORMAT_HTML], ['text' => 'A &amp; B', 'format' => FORMAT_HTML],
+            ['text' => 'Three', 'format' => FORMAT_HTML], ['text' => 'Four', 'format' => FORMAT_HTML]]]);
+        $quiz = $this->getDataGenerator()->create_module('quiz', ['course' => $this->course->id, 'name' => 'Law & order']);
+        quiz_add_quiz_question($q->id, $quiz);
+        $this->toolkit_generator()->set_psychometrics((int)$q->id, ['attemptcount' => 40, 'facilityindex' => 50,
+            'distractorjson' => json_encode(['three' => ['label' => 'Three', 'count' => 20, 'pct' => 50]])]);
+
+        $data = $this->call('qbank_academictoolkit_get_lint_report', ['questionid' => $q->id]);
+        $this->assertSame('Salt & water', $data['name']);
+        $this->assertSame(['n<30', 'A & B', 'Three', 'Four'], array_column($data['options'], 'label'));
+        $data = $this->call('qbank_academictoolkit_get_usage', ['questionid' => $q->id]);
+        $this->assertSame('Law & order', $data['quizzes'][0]['name']);
+
+        $comment = 'Say "n<30" & not <b>30</b>';
+        $data = $this->call(
+            'qbank_academictoolkit_review_item',
+            ['questionid' => $q->id, 'decision' => 'return', 'comment' => $comment]
+        );
+        $this->assertSame($comment, $data['history'][0]['comment']);
+        $this->assertSame($comment, $DB->get_field('qbank_academictoolkit_review', 'reviewcomment', []));
+
+        $PAGE->set_course($this->course);
+        $page = \qbank_academictoolkit\output\assembler_page::export(
+            $this->bankcontext,
+            (int)$this->qbank->cmid,
+            new \moodle_url('/')
+        );
+        $this->assertContains('R&D', array_column($page['quizzes'], 'name'));
     }
 
     public function test_get_usage(): void {

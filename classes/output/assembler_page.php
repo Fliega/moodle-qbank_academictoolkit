@@ -45,7 +45,7 @@ class assembler_page {
         foreach (blueprint_assembler::get_blueprints($context) as $bp) {
             $blueprints[] = [
                 'id' => (int)$bp->id,
-                'name' => format_string($bp->name),
+                'name' => format_string($bp->name, true, ['escape' => false]),
                 'rulecount' => count($bp->rules),
                 'questioncount' => array_sum(array_column($bp->rules, 'count')),
                 'rulesjson' => json_encode($bp->rules),
@@ -60,7 +60,11 @@ class assembler_page {
                 continue;
             }
             $hasattempts = $DB->record_exists('quiz_attempts', ['quiz' => $cm->instance, 'preview' => 0]);
-            $quizzes[] = ['cmid' => (int)$cm->id, 'name' => $cm->get_formatted_name(), 'disabled' => $hasattempts];
+            $quizzes[] = [
+                'cmid' => (int)$cm->id,
+                'name' => $cm->get_formatted_name(['escape' => false]),
+                'disabled' => $hasattempts,
+            ];
         }
 
         $categories = [];
@@ -73,7 +77,7 @@ class assembler_page {
                 'id, name'
             ) as $category
         ) {
-            $categories[] = ['id' => (int)$category->id, 'name' => format_string($category->name)];
+            $categories[] = ['id' => (int)$category->id, 'name' => format_string($category->name, true, ['escape' => false])];
         }
         $outcomes = array_keys($profile->outcomes);
 

@@ -110,8 +110,12 @@ class usage_radar {
             }
             $quizzes[] = [
                 'cmid' => (int)$cm->id,
-                'name' => format_string($row->name, true, ['context' => \context_module::instance($cm->id)]),
-                'course' => format_string($row->shortname),
+                'name' => format_string(
+                    $row->name,
+                    true,
+                    ['context' => \context_module::instance($cm->id), 'escape' => false]
+                ),
+                'course' => format_string($row->shortname, true, ['escape' => false]),
                 'timeopen' => (int)$row->timeopen,
                 'timeclose' => (int)$row->timeclose,
                 'live' => (int)$row->live,

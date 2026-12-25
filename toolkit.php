@@ -66,8 +66,10 @@ if ($view === 'coverage' && $action === 'pretag' && confirm_sesskey()) {
 }
 
 // Assembler actions.
-if ($view === 'assembler' && $action !== '') {
+if ($view === 'assembler') {
     require_capability('qbank/academictoolkit:manageblueprints', $context);
+}
+if ($view === 'assembler' && $action !== '') {
     require_sesskey();
     if ($action === 'delete') {
         blueprint_assembler::delete($context, required_param('blueprintid', PARAM_INT));
@@ -297,7 +299,6 @@ switch ($view) {
         break;
 
     case 'assembler':
-        require_capability('qbank/academictoolkit:manageblueprints', $context);
         echo $output->render_from_template(
             'qbank_academictoolkit/assembler',
             \qbank_academictoolkit\output\assembler_page::export($context, $cmid, $url)

@@ -40,7 +40,7 @@ class quickfix_alt_text extends external_api {
         return new external_function_parameters([
             'questionid' => new external_value(PARAM_INT, 'Question id'),
             'index' => new external_value(PARAM_INT, 'Zero-based index of the image in the question text'),
-            'alttext' => new external_value(PARAM_TEXT, 'Alternative text'),
+            'alttext' => new external_value(PARAM_RAW, 'Alternative text, plain text'),
         ]);
     }
 

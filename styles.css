@@ -42,6 +42,12 @@
     max-width: 48rem;
 }
 
+@media (min-width: 768px) {
+    .qbat-header-side {
+        margin-inline-start: auto;
+    }
+}
+
 .qbat-eyebrow {
     text-transform: uppercase;
     letter-spacing: .04em;
@@ -74,8 +80,9 @@
     color: var(--bs-white);
 }
 
-.qbat-purpose-general {
+.badge.qbat-purpose-general {
     background-color: var(--bs-secondary);
+    color: var(--bs-black);
 }
 
 .qbat-purpose-outcome_accreditation {
@@ -297,20 +304,24 @@ a.qbat-kpi-card:focus {
     font-weight: 500;
 }
 
-.qbat-bloom-1,
-.qbat-bloom-2 {
+.qbat-psycho .badge {
+    font-size: .75rem;
+}
+
+.badge.qbat-bloom-1,
+.badge.qbat-bloom-2 {
     background-color: var(--bs-info-bg-subtle);
     color: var(--bs-info-text-emphasis);
 }
 
-.qbat-bloom-3,
-.qbat-bloom-4 {
+.badge.qbat-bloom-3,
+.badge.qbat-bloom-4 {
     background-color: var(--bs-primary-bg-subtle);
     color: var(--bs-primary-text-emphasis);
 }
 
-.qbat-bloom-5,
-.qbat-bloom-6 {
+.badge.qbat-bloom-5,
+.badge.qbat-bloom-6 {
     background-color: var(--bs-success-bg-subtle);
     color: var(--bs-success-text-emphasis);
 }
@@ -357,17 +368,17 @@ a.qbat-kpi-card:focus {
     min-height: 3rem;
 }
 
-.qbat-cell-empty,
+.qbat-heatmap .qbat-cell-empty,
 .qbat-legend.qbat-cell-empty {
     background-color: var(--bs-danger-bg-subtle);
 }
 
-.qbat-cell-low,
+.qbat-heatmap .qbat-cell-low,
 .qbat-legend.qbat-cell-low {
     background-color: var(--bs-warning-bg-subtle);
 }
 
-.qbat-cell-met,
+.qbat-heatmap .qbat-cell-met,
 .qbat-legend.qbat-cell-met {
     background-color: var(--bs-success-bg-subtle);
 }

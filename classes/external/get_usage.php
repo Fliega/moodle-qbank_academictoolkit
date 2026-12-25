@@ -73,8 +73,8 @@ class get_usage extends external_api {
         return new external_single_structure([
             'quizzes' => new external_multiple_structure(new external_single_structure([
                 'cmid' => new external_value(PARAM_INT, 'Quiz course module id'),
-                'name' => new external_value(PARAM_TEXT, 'Quiz name'),
-                'course' => new external_value(PARAM_TEXT, 'Course short name'),
+                'name' => new external_value(PARAM_RAW, 'Quiz name, plain text'),
+                'course' => new external_value(PARAM_RAW, 'Course short name, plain text'),
                 'window' => new external_value(PARAM_TEXT, 'Exam window'),
                 'live' => new external_value(PARAM_INT, 'Open student attempts'),
                 'url' => new external_value(PARAM_URL, 'Quiz URL'),

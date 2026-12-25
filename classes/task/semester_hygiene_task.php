@@ -177,7 +177,8 @@ class semester_hygiene_task extends \core\task\scheduled_task {
             if (!$reasons || empty($row->createdby)) {
                 continue;
             }
-            $byauthor[(int)$row->createdby][] = format_string($row->name) . ': ' . implode('; ', $reasons);
+            $name = format_string($row->name, true, ['escape' => false]);
+            $byauthor[(int)$row->createdby][] = $name . ': ' . implode('; ', $reasons);
             $count++;
         }
         $rs->close();

@@ -55,6 +55,23 @@ class import_manager {
     }
 
     /**
+     * Read a file the way the core import does, without saving anything.
+     *
+     * The base class keeps both steps protected and only some formats make them public.
+     *
+     * @param \qformat_default $qformat
+     * @param string $path file on disk
+     * @return \stdClass[] parsed questions
+     */
+    protected static function read_questions(\qformat_default $qformat, string $path): array {
+        if (!filesize($path)) {
+            return [];
+        }
+        $lines = (new \ReflectionMethod($qformat, 'readdata'))->invoke($qformat, $path);
+        return $lines ? ((new \ReflectionMethod($qformat, 'readquestions'))->invoke($qformat, $lines) ?: []) : [];
+    }
+
+    /**
      * Parse a file and report lint findings and near duplicates for each item.
      *
      * @param string $path file on disk
@@ -68,10 +85,12 @@ class import_manager {
         $qformat->setCourse($COURSE);
         $qformat->setContexts([$bankcontext]);
         $qformat->set_display_progress(false);
-        $lines = file($path);
         ob_start();
-        $questions = $lines ? $qformat->readquestions($lines) : [];
-        ob_end_clean();
+        try {
+            $questions = self::read_questions($qformat, $path);
+        } finally {
+            ob_end_clean();
+        }
         if (!$questions) {
             throw new \moodle_exception('errorimportempty', toolkit::COMPONENT);
         }
@@ -94,7 +113,7 @@ class import_manager {
             [$status, $issues] = $linter->lint($data);
             $duplicates = duplicate_detector::find_similar($text, [$bankcontext->id], $threshold);
             $items[] = [
-                'name' => format_string($q->name ?? ''),
+                'name' => format_string($q->name ?? '', true, ['escape' => false]),
                 'qtype' => $q->qtype,
                 'status' => $status,
                 'issues' => array_map(fn($i) => linter_engine::message($i), $issues),

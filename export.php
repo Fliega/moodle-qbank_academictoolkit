@@ -66,7 +66,8 @@ if ($format === 'csv') {
         get_string('version'), get_string('status')]);
     $rs = coverage_manager::audit_recordset($context);
     foreach ($rs as $row) {
-        $csv->add_data([toolkit::csv_safe(format_string($row->name)), toolkit::csv_safe(format_string($row->category)),
+        $csv->add_data([toolkit::csv_safe(format_string($row->name, true, ['escape' => false])),
+            toolkit::csv_safe(format_string($row->category, true, ['escape' => false])),
             toolkit::csv_safe((string)$row->idnumber), toolkit::csv_safe($row->outcomecode),
             toolkit::bloom_name($row->bloomlevel === null ? null : (int)$row->bloomlevel), $row->version, $row->status]);
     }
@@ -85,8 +86,8 @@ $pdf->AddPage('L');
 $pdf->SetFont('freesans', '', 9);
 
 $html = html_writer::tag('h2', s(get_string('exportaudit', 'qbank_academictoolkit')));
-$html .= html_writer::tag('p', s(format_string($COURSE->fullname) . ' · ' . format_string($cm->name) . ' · ' .
-    userdate(time(), get_string('strftimedatetime', 'langconfig'))));
+$html .= html_writer::tag('p', format_string($COURSE->fullname) . ' · ' . format_string($cm->name) . ' · ' .
+    s(userdate(time(), get_string('strftimedatetime', 'langconfig'))));
 $html .= html_writer::tag('p', s(get_string('coveragesummary', 'qbank_academictoolkit', (object)[
     'covered' => format_float($matrix['covered'], 1), 'target' => $matrix['target'], 'untagged' => $matrix['untagged'],
     'total' => $matrix['total']])));

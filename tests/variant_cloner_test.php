@@ -46,6 +46,19 @@ final class variant_cloner_test extends \advanced_testcase {
         $this->assertSame('{{v}} V', $data->options->answers[0]->answer, 'The original must stay unchanged.');
     }
 
+    public function test_values_are_plain_text(): void {
+        $data = (object)['questiontext' => '<p title="{{r}}">{{r}}</p>', 'questiontextformat' => FORMAT_HTML,
+            'options' => (object)['answers' => [
+                (object)['answer' => '{{r}}', 'answerformat' => FORMAT_MOODLE],
+                (object)['answer' => '{{r}}', 'answerformat' => FORMAT_HTML],
+            ]]];
+        $copy = variant_cloner::substitute($data, ['r' => 'n<b & "c"']);
+        $escaped = 'n&lt;b &amp; &quot;c&quot;';
+        $this->assertSame('<p title="' . $escaped . '">' . $escaped . '</p>', $copy->questiontext);
+        $this->assertSame('n<b & "c"', $copy->options->answers[0]->answer);
+        $this->assertSame($escaped, $copy->options->answers[1]->answer);
+    }
+
     public function test_parse_table(): void {
         [$header, $rows] = variant_cloner::parse_table("{{r}}\ti\n10\t2\n\n12\t\"3,5\"\n");
         $this->assertSame(['r', 'i'], $header);

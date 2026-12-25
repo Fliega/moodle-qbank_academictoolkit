@@ -83,8 +83,12 @@ class rollup_manager {
             $readiness = $total ? round(100 * max(0, $ready - $errors) / $total, 1) : 0.0;
             $list[] = [
                 'courseid' => (int)$course->id,
-                'fullname' => format_string($course->fullname, true, ['context' => \context_course::instance($course->id)]),
-                'shortname' => format_string($course->shortname),
+                'fullname' => format_string(
+                    $course->fullname,
+                    true,
+                    ['context' => \context_course::instance($course->id), 'escape' => false]
+                ),
+                'shortname' => format_string($course->shortname, true, ['escape' => false]),
                 'url' => (new \moodle_url('/course/view.php', ['id' => $course->id]))->out(false),
                 'total' => $total,
                 'ready' => $ready,
@@ -129,7 +133,6 @@ class rollup_manager {
     public static function send_reminders(\context_coursecat $catcontext, array $courseids, string $note): int {
         global $USER;
         $sent = [];
-        $note = clean_param($note, PARAM_TEXT);
         foreach (array_unique(array_map('intval', $courseids)) as $courseid) {
             $coursecontext = \context_course::instance($courseid, IGNORE_MISSING);
             if (!$coursecontext || !str_starts_with($coursecontext->path, $catcontext->path . '/')) {
@@ -150,7 +153,11 @@ class rollup_manager {
                 if (isset($sent[$user->id . '/' . $courseid])) {
                     continue;
                 }
-                $a = (object)['course' => format_string($course->fullname), 'sender' => fullname($USER), 'note' => $note];
+                $a = (object)[
+                    'course' => format_string($course->fullname, true, ['escape' => false]),
+                    'sender' => fullname($USER),
+                    'note' => $note,
+                ];
                 $message = new \core\message\message();
                 $message->component = toolkit::COMPONENT;
                 $message->name = 'readinessreminder';
@@ -164,7 +171,7 @@ class rollup_manager {
                 $message->notification = 1;
                 $message->courseid = $courseid;
                 $message->contexturl = (new \moodle_url('/course/view.php', ['id' => $courseid]))->out(false);
-                $message->contexturlname = format_string($course->shortname);
+                $message->contexturlname = format_string($course->shortname, true, ['escape' => false]);
                 message_send($message);
                 $sent[$user->id . '/' . $courseid] = true;
             }

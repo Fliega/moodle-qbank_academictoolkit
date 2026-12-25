@@ -55,7 +55,7 @@ if (optional_param('remind', 0, PARAM_BOOL) && confirm_sesskey()) {
             \core\output\notification::NOTIFY_WARNING
         );
     }
-    $sent = rollup_manager::send_reminders($context, $courseids, optional_param('note', '', PARAM_TEXT));
+    $sent = rollup_manager::send_reminders($context, $courseids, optional_param('note', '', PARAM_RAW_TRIMMED));
     redirect(
         $url,
         get_string('remindersent', 'qbank_academictoolkit', $sent),

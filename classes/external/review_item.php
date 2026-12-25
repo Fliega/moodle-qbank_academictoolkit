@@ -41,7 +41,7 @@ class review_item extends external_api {
         return new external_function_parameters([
             'questionid' => new external_value(PARAM_INT, 'Question id'),
             'decision' => new external_value(PARAM_ALPHA, 'approve or return'),
-            'comment' => new external_value(PARAM_TEXT, 'Comment, required when returning', VALUE_DEFAULT, ''),
+            'comment' => new external_value(PARAM_RAW, 'Comment as plain text, required when returning', VALUE_DEFAULT, ''),
         ]);
     }
 

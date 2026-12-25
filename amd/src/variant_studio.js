@@ -29,6 +29,7 @@ let root = null;
 let tokens = [];
 let maxrows = 100;
 let focusrow = 0;
+let validation = 0;
 
 /**
  * Split pasted or uploaded text into rows of cells (tab separated wins over commas).
@@ -103,7 +104,7 @@ const addRow = async(values = []) => {
     const td = document.createElement('td');
     const remove = document.createElement('button');
     remove.type = 'button';
-    remove.className = 'btn btn-sm btn-link text-danger p-0';
+    remove.className = 'btn btn-sm btn-link text-danger';
     remove.dataset.action = 'qbat-remove-row';
     remove.textContent = '×';
     remove.setAttribute('aria-label', await getString('removerow', 'qbank_academictoolkit', index + 1));
@@ -123,8 +124,11 @@ const renumber = () => {
 
 /**
  * Validate the grid, mark problems inline and update the mint button.
+ *
+ * The messages may have to be fetched first, so only the latest run may write its result.
  */
 const validate = async() => {
+    const run = ++validation;
     const rows = readRows();
     const messages = [];
     const seen = new Map();
@@ -152,11 +156,15 @@ const validate = async() => {
         messages.push({key: 'varianttoomanyrows', param: maxrows});
     }
     const strings = await Promise.all(messages.map((m) => getString(m.key, 'qbank_academictoolkit', m.param)));
+    const label = await getString('mintvariants', 'qbank_academictoolkit', rows.length);
+    if (run !== validation) {
+        return;
+    }
     root.querySelector('[data-region="qbat-grid-errors"]').textContent = strings.join(' ');
     const valid = rows.length > 0 && messages.length === 0;
     const button = root.querySelector('[data-region="qbat-mint"]');
     button.disabled = !valid;
-    button.textContent = await getString('mintvariants', 'qbank_academictoolkit', rows.length);
+    button.textContent = label;
     preview();
 };
 

@@ -51,7 +51,7 @@ class expander_column extends toolkit_column_base {
     protected function display_content($question, $rowclasses): void {
         echo $this->render('xray_toggle', [
             'questionid' => (int)$question->id,
-            'name' => format_string($question->name),
+            'name' => format_string($question->name, true, ['escape' => false]),
         ]);
     }
 }

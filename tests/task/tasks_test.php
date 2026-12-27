@@ -144,6 +144,51 @@ final class tasks_test extends \advanced_testcase {
     }
 
     /**
+     * Selection rates cover the last try of those who answered, also when Moodle has stored all tries only.
+     *
+     * @dataProvider stored_tries_provider
+     * @param array $stored rows as [which tries, class of the answer, response, try, count]
+     * @param array|null $expected percentage of "One" and "Two"
+     */
+    public function test_stored_tries(array $stored, ?array $expected): void {
+        global $DB;
+        $q = $this->create_mc();
+        $entry = $this->entry_of((int)$q->id);
+        $this->add_stats((int)$q->id, 'quiz1', 10, 0.5, 30, time() - HOURSECS);
+        psychometric_sync::sync();
+        set_config('lastpsychosync', time() - 60, 'qbank_academictoolkit');
+        foreach ($stored as [$whichtries, $aid, $response, $try, $count]) {
+            $id = $DB->insert_record('question_response_analysis', (object)['hashcode' => 'quiz1', 'whichtries' => $whichtries,
+                'timemodified' => time() - 10, 'questionid' => $q->id, 'variant' => 1, 'subqid' => $q->id, 'aid' => $aid,
+                'response' => $response, 'credit' => 0]);
+            $DB->insert_record('question_response_count', (object)['analysisid' => $id, 'try' => $try, 'rcount' => $count]);
+        }
+        // Responses alone are a reason to calculate the question again: the report stores them later than the rest.
+        $this->assertSame(1, psychometric_sync::sync());
+        $json = $DB->get_field('qbank_academictoolkit_psychometrics', 'distractorjson', ['questionbankentryid' => $entry]);
+        $counts = json_decode((string)$json, true);
+        $this->assertEquals($expected, $counts === null ? null : [$counts['one']['pct'], $counts['two']['pct']]);
+    }
+
+    /**
+     * What the report (last try) and the task (all tries) of Moodle store.
+     *
+     * @return array[]
+     */
+    public static function stored_tries_provider(): array {
+        $last = [['lasttry', '1', 'One', 0, 6], ['lasttry', '2', 'Two', 0, 2], ['lasttry', null, '[No response]', 0, 2]];
+        $once = [['alltries', '1', 'One', 1, 6], ['alltries', '2', 'Two', 1, 2]];
+        $twice = [['alltries', '1', 'One', 1, 2], ['alltries', '1', 'One', 2, 4], ['alltries', '2', 'Two', 1, 6]];
+        return [
+            'report' => [$last, [75, 25]],
+            'task, one try' => [$once, [75, 25]],
+            'task, two tries' => [$twice, null],
+            'both, one try' => [[...$once, ...$last], [75, 25]],
+            'both, two tries' => [[...$twice, ...$last], [75, 25]],
+        ];
+    }
+
+    /**
      * The update removes what earlier versions have stored, and keeps the figures of the answers.
      */
     public function test_forget_typed_responses(): void {

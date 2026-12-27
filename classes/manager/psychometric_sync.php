@@ -62,8 +62,13 @@ class psychometric_sync {
                                             FROM {question_statistics} qs
                                             JOIN {question_versions} qv ON qv.questionid = qs.questionid
                                            WHERE $where", $params);
+        // The report can store responses later than the other statistics.
+        $changed = array_merge($changed, $DB->get_fieldset_sql("SELECT DISTINCT qv.questionbankentryid
+                                                                  FROM {question_response_analysis} qs
+                                                                  JOIN {question_versions} qv ON qv.questionid = qs.questionid
+                                                                 WHERE $where", $params));
         $count = 0;
-        foreach (array_chunk(array_map('intval', $changed), 500) as $chunk) {
+        foreach (array_chunk(array_unique(array_map('intval', $changed)), 500) as $chunk) {
             $count += self::recompute($chunk);
         }
         if ($entryids === null) {
@@ -180,7 +185,9 @@ class psychometric_sync {
      * Response counts per normalised answer text.
      *
      * Keyed by text rather than answer id because ids change with every question version. What learners typed is not kept:
-     * responses that are no answer of the question are counted together.
+     * responses that are no answer of the question are counted together. The figures cover the last try of everybody who has
+     * answered. The recalculation task of core stores all tries only: without a second try they are the last ones, and without
+     * people who have not answered. With a second try, the last ones cannot be told, so these counts are left out.
      *
      * @param int[] $entryids
      * @return array entryid => [normalised text or OTHER => ['count' => int, 'pct' => float]]
@@ -188,18 +195,34 @@ class psychometric_sync {
     protected static function distractors(array $entryids): array {
         global $DB;
         [$insql, $params] = $DB->get_in_or_equal($entryids, SQL_PARAMS_NAMED);
-        $params['lasttry'] = 'lasttry';
-        $sql = "SELECT ra.id, qv.questionbankentryid, ra.response, ra.hashcode, ra.variant, ra.subqid, ra.timemodified, rc.rcount
-                  FROM {question_response_analysis} ra
+        $where = "FROM {question_response_analysis} ra
                   JOIN {question_response_count} rc ON rc.analysisid = ra.id
                   JOIN {question_versions} qv ON qv.questionid = ra.questionid
-                 WHERE qv.questionbankentryid $insql AND ra.whichtries = :lasttry
+                 WHERE qv.questionbankentryid $insql AND ra.aid IS NOT NULL";
+        $usable = [];
+        $rs = $DB->get_recordset_sql("SELECT ra.hashcode, ra.questionid, ra.whichtries, MAX(rc.try) AS tries $where
+                                    GROUP BY ra.hashcode, ra.questionid, ra.whichtries", $params);
+        foreach ($rs as $row) {
+            $key = "$row->hashcode/$row->questionid";
+            if ($row->whichtries === \question_attempt::LAST_TRY) {
+                $usable[$key] = $row->whichtries;
+            } else if ($row->whichtries === \question_attempt::ALL_TRIES && (int)$row->tries === 1) {
+                $usable[$key] ??= $row->whichtries;
+            }
+        }
+        $rs->close();
+        $sql = "SELECT ra.id, qv.questionbankentryid, ra.questionid, ra.whichtries, ra.response, ra.hashcode, ra.variant, ra.subqid,
+                       ra.timemodified, rc.rcount
+                       $where
               ORDER BY ra.timemodified DESC";
         $answers = self::answer_keys($entryids);
         $seen = [];
         $result = [];
         $rs = $DB->get_recordset_sql($sql, $params);
         foreach ($rs as $row) {
+            if (($usable["$row->hashcode/$row->questionid"] ?? '') !== $row->whichtries) {
+                continue;
+            }
             $entryid = (int)$row->questionbankentryid;
             $text = duplicate_detector::normalise((string)$row->response);
             // One count per hash and response: newer recalculations replace older ones.

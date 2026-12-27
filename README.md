@@ -106,7 +106,7 @@ All images are mockups of a Moodle 5 site with sample data, not screen captures.
 
 | What | How much, version 1.0.3-beta |
 | --- | --- |
-| Unit tests | 99 tests with 621 checks, on Moodle 5.3 with PostgreSQL and MariaDB |
+| Unit tests | 104 tests with 631 checks, on Moodle 5.3 with PostgreSQL and MariaDB |
 | Browser tests | 13 scenarios with 171 steps in Chrome on Moodle 5.3 |
 | Data | a shared bank with 2,000 questions, an import of 200 questions, a quiz with 60 attempts, backup and restore |
 | Roles | author, reviewer, learner, administrator and a teacher of another course, also with ids of other banks and a wrong session key |
@@ -205,7 +205,10 @@ and blueprints. Reviews are included in backups with user data.
 - Item statistics are as current as the last calculation in the quiz statistics report. The plugin runs no analysis of
   its own.
 - Selection rates need the response analysis of Moodle, which covers questions with a limited number of responses, such
-  as multiple choice, true or false, and matching.
+  as multiple choice, true or false, and matching. They cover the last try of everybody who has answered.
+- When learners tried a question more than once within an attempt, for example with "Interactive with multiple tries", its
+  selection rates appear only after somebody has opened the quiz statistics report with the setting "last try". The task of
+  Moodle stores all tries together, and the last ones cannot be told from them.
 - Alternative text can be added in place only while the latest version has no attempts. Otherwise a new version has to
   be created by editing the question.
 - Variant placeholders are replaced as text. For calculated question types with their own datasets, their own wildcards

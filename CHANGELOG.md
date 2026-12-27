@@ -8,6 +8,9 @@
   with earlier versions still contain the texts: keep them as carefully as backups with user data.
 - When learners typed the same answer in different ways, such as "frog" and "Frog", only one of them was counted for the
   selection rates. All count now.
+- Selection rates no longer disappear when Moodle recalculates the statistics after a quiz. The task of Moodle stores all tries, and
+  the toolkit read only the last ones, as the quiz statistics report stores them. The rates cover the last try of everybody who has
+  answered. People without an answer are no longer part of the total, so some rates are higher than before.
 - Security: the CSV file of the coverage listed all classified questions, also for people who may not see them in the question
   bank, such as non-editing teachers. They get the matrix without the list, and people who may see only their own questions
   get those. The page for several selected questions and the preview of an import name only questions that the person may see.

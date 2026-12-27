@@ -126,6 +126,14 @@ Cases marked (automatic) are also covered by a unit or browser test.
   a backup without user data. The X-Ray shows one share for "frog", with both ways of writing. The same holds after the update
   from 1.0.2-beta and after restoring a backup of 1.0.2-beta. (automatic)
 
+- [ ] TP-56 In a quiz with "Deferred feedback", 40 learners answer a multiple choice question and 5 leave it empty. Open the quiz
+  statistics report and run "sync psychometrics": note the rates in the X-Ray. Let one more learner finish the quiz, wait until
+  the task "Re-calculate question statistics" has run, and run "sync psychometrics" again. The rates are still there, and add up
+  to 100 percent of those who answered. (automatic)
+- [ ] TP-57 Repeat TP-56 with "Interactive with multiple tries", with learners who need a second try. After the task of Moodle the rates
+  of this quiz are missing. They come back after somebody opens the report with "last try" and "sync psychometrics" has run.
+  (automatic)
+
 ## Real test
 
 Use the data of the script with 2,000 questions.

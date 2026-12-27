@@ -82,6 +82,7 @@ class purpose_strip implements \renderable, \templatable {
                   FROM {question_bank_entries} qbe
                   JOIN {question_categories} qc ON qc.id = qbe.questioncategoryid
                   JOIN {question_versions} qv ON qv.questionbankentryid = qbe.id
+                  JOIN {question} q ON q.id = qv.questionid AND q.parent = 0
              LEFT JOIN {qbank_academictoolkit_entry_meta} m ON m.questionbankentryid = qbe.id
              LEFT JOIN {qbank_academictoolkit_psychometrics} p ON p.questionbankentryid = qbe.id
                  WHERE qc.contextid = :contextid AND qv.status <> :hidden

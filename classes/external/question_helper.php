@@ -144,8 +144,11 @@ class question_helper {
         $current = (string)($meta->outcomecode ?? '');
         $outcomes = [];
         foreach (profile_manager::get_profile($context)->outcomes as $code => $description) {
-            $outcomes[] = ['code' => (string)$code, 'description' => format_string((string)$description, true, ['escape' => false]),
-                'selected' => (string)$code === $current];
+            $description = toolkit::keep_less_than(
+                (string)$description,
+                fn(string $text): string => format_string($text, true, ['escape' => false])
+            );
+            $outcomes[] = ['code' => (string)$code, 'description' => $description, 'selected' => (string)$code === $current];
         }
         if ($current !== '' && !in_array($current, array_column($outcomes, 'code'), true)) {
             // Codes imported or set before the bank list changed stay selectable.

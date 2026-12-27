@@ -85,6 +85,30 @@ final class profile_manager_test extends \advanced_testcase {
         $this->assertArrayNotHasKey('unknown', $profile->thresholds);
     }
 
+    public function test_less_than_sign_in_outcomes(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $this->create_bank();
+        $text = "LO-1 | Explain p<0.05 & more\nLO-2 | Compare x<y\nLO-3 | <b>Describe</b>\nLO-4 | A <<b>img src=x>";
+        $page = new \moodle_page();
+        $page->set_context($this->bankcontext);
+        $page->set_url('/question/bank/academictoolkit/toolkit.php');
+        $GLOBALS['PAGE'] = $page;
+        form\bank_settings_form::mock_submit(['outcomes' => $text, 'purpose' => 'general', 'cmid' => $this->qbank->cmid]);
+        $form = new form\bank_settings_form(null, ['cmid' => $this->qbank->cmid]);
+        [$outcomes] = form\bank_settings_form::parse_outcomes($form->get_data()->outcomes);
+        profile_manager::save_bank_settings($this->bankcontext, 'general', [], $outcomes);
+        $expected = ['LO-1' => 'Explain p<0.05 & more', 'LO-2' => 'Compare x<y', 'LO-3' => 'Describe', 'LO-4' => 'A '];
+        $this->assertSame($expected, profile_manager::get_profile($this->bankcontext)->outcomes);
+
+        $question = $this->create_mc();
+        $report = \core_external\external_api::clean_returnvalue(
+            external\get_lint_report::execute_returns(),
+            external\get_lint_report::execute((int)$question->id)
+        );
+        $this->assertSame(array_values($expected), array_column($report['outcomes'], 'description'));
+    }
+
     public function test_locked_policy_wins(): void {
         $this->resetAfterTest();
         $this->setAdminUser();

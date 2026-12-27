@@ -41,6 +41,30 @@ final class duplicate_detector_test extends \advanced_testcase {
         $this->assertNull(duplicate_detector::hash('<p> </p>'));
     }
 
+    public function test_less_than_sign_does_not_cut_the_text(): void {
+        $this->assertSame('is p 0 05 enough for n 30', duplicate_detector::normalise('Is p<0.05 enough for n < 30?'));
+        $a = 'We found p<0.05 for the new drug. Which conclusion about the drug is right?';
+        $b = 'We found p<0.05 for the old machine. How many parts did the machine lose per hour?';
+        $this->assertLessThan(0.5, duplicate_detector::similarity($a, $b));
+        $this->assertNotSame(duplicate_detector::hash($a), duplicate_detector::hash($b));
+    }
+
+    public function test_find_similar_many_keeps_the_keys(): void {
+        $this->resetAfterTest();
+        $this->create_bank();
+        $text = 'Which unit measures electrical resistance in a circuit?';
+        $q = $this->create_mc(['questiontext' => ['text' => $text, 'format' => FORMAT_HTML]]);
+        $found = duplicate_detector::find_similar_many(
+            [4 => '', 7 => $text, 9 => 'Completely different text about rivers and lakes'],
+            [$this->bankcontext->id],
+            0.85
+        );
+        $this->assertSame([4, 7, 9], array_keys($found));
+        $this->assertSame([], $found[4]);
+        $this->assertSame([(int)$q->id], array_column($found[7], 'questionid'));
+        $this->assertSame([], $found[9]);
+    }
+
     public function test_similarity(): void {
         $a = 'A resistor of 10 ohm carries a current of 2 ampere. What is the voltage?';
         $b = 'A resistor of 12 ohm carries a current of 2 ampere. What is the voltage?';

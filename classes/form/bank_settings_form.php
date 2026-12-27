@@ -78,7 +78,8 @@ class bank_settings_form extends \moodleform {
             get_string('outcomelist', toolkit::COMPONENT),
             ['rows' => 8, 'cols' => 60, 'class' => 'font-monospace']
         );
-        $mform->setType('outcomes', PARAM_TEXT);
+        // Cleaned line by line in profile_manager::save_bank_settings(): a "<" would cut all lines after it here.
+        $mform->setType('outcomes', PARAM_RAW);
         $mform->addHelpButton('outcomes', 'outcomelist', toolkit::COMPONENT);
         $mform->setExpanded('outcomeshdr');
 

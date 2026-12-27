@@ -125,6 +125,23 @@ final class toolkit {
     }
 
     /**
+     * Apply a function that removes tags to a line of text and keep the "<" of texts such as "p<0.05".
+     *
+     * A "<" without a complete tag after it is an ordinary sign, but strip_tags() cuts the text there.
+     *
+     * @param string $text
+     * @param callable $clean gets and returns the text
+     * @return string
+     */
+    public static function keep_less_than(string $text, callable $clean): string {
+        $mark = "\u{E000}";
+        $text = preg_replace('~<(?!/?[a-z][^<>]*>)~iu', $mark, str_replace($mark, '', fix_utf8($text)));
+        $result = str_replace($mark, '<', $clean($text));
+        // Removing one tag can leave another one, as in "<<b>i>".
+        return preg_match('~<[/!?]?[a-z][^<>]*>~i', $result) ? $clean($result) : $result;
+    }
+
+    /**
      * Normalise an outcome code: trimmed, upper case, limited character set.
      *
      * @param string $code

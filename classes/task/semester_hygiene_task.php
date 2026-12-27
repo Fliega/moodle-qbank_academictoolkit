@@ -65,6 +65,11 @@ class semester_hygiene_task extends \core\task\scheduled_task {
             mtrace('Academic Toolkit is disabled, nothing to do.');
             return;
         }
+        // Deleting a whole course sends no event for its banks.
+        foreach (['qbank_academictoolkit_bank_profile', 'qbank_academictoolkit_blueprints'] as $table) {
+            $DB->delete_records_select($table, 'NOT EXISTS (SELECT 1 FROM {context} c WHERE c.id = {' . $table . '}.contextid)');
+        }
+
         $now = time();
         $since = (int)get_config(toolkit::COMPONENT, 'lasthygiene');
         if (!$since) {
@@ -149,7 +154,7 @@ class semester_hygiene_task extends \core\task\scheduled_task {
                   FROM {question_bank_entries} qbe
                   JOIN {question_categories} qc ON qc.id = qbe.questioncategoryid
                   JOIN {question_versions} qv ON qv.questionbankentryid = qbe.id
-                  JOIN {question} q ON q.id = qv.questionid
+                  JOIN {question} q ON q.id = qv.questionid AND q.parent = 0
              LEFT JOIN {qbank_academictoolkit_entry_meta} m ON m.questionbankentryid = qbe.id
              LEFT JOIN {qbank_academictoolkit_psychometrics} p ON p.questionbankentryid = qbe.id
                  WHERE qv.status <> :hidden

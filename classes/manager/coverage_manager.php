@@ -175,6 +175,7 @@ class coverage_manager {
                       FROM {question_bank_entries} qbe
                       JOIN {question_categories} qc ON qc.id = qbe.questioncategoryid
                       JOIN {question_versions} qv ON qv.questionbankentryid = qbe.id
+                      JOIN {question} q ON q.id = qv.questionid AND q.parent = 0
                  LEFT JOIN {qbank_academictoolkit_entry_meta} m ON m.questionbankentryid = qbe.id
                      WHERE qc.contextid = :contextid AND qv.status <> :hidden
                        AND qv.version = (SELECT MAX(v.version) FROM {question_versions} v WHERE v.questionbankentryid = qbe.id)
@@ -277,7 +278,7 @@ class coverage_manager {
                   FROM {question_bank_entries} qbe
                   JOIN {question_categories} qc ON qc.id = qbe.questioncategoryid
                   JOIN {question_versions} qv ON qv.questionbankentryid = qbe.id
-                  JOIN {question} q ON q.id = qv.questionid
+                  JOIN {question} q ON q.id = qv.questionid AND q.parent = 0
                   JOIN {qbank_academictoolkit_entry_meta} m ON m.questionbankentryid = qbe.id
                  WHERE qc.contextid = :contextid AND m.outcomecode IS NOT NULL AND qv.status <> :hidden
                    AND qv.version = (SELECT MAX(v.version) FROM {question_versions} v WHERE v.questionbankentryid = qbe.id)

@@ -98,12 +98,15 @@ class import_manager {
         $profile = profile_manager::get_profile($bankcontext);
         $linter = new linter_engine($profile->thresholds);
         $threshold = ((int)(get_config(toolkit::COMPONENT, 'duplicatethreshold') ?: 85)) / 100;
+        $questions = array_filter($questions, fn($q) => ($q->qtype ?? '') !== 'category');
+        $texts = array_map(
+            fn($q) => is_array($q->questiontext ?? null) ? ($q->questiontext['text'] ?? '') : (string)($q->questiontext ?? ''),
+            $questions
+        );
+        $duplicates = duplicate_detector::find_similar_many($texts, [$bankcontext->id], $threshold);
         $items = [];
-        foreach ($questions as $q) {
-            if (($q->qtype ?? '') === 'category') {
-                continue;
-            }
-            $text = is_array($q->questiontext ?? null) ? ($q->questiontext['text'] ?? '') : (string)($q->questiontext ?? '');
+        foreach ($questions as $key => $q) {
+            $text = $texts[$key];
             $data = (object)[
                 'qtype' => $q->qtype,
                 'questiontext' => $text,
@@ -111,13 +114,12 @@ class import_manager {
                 'options' => (object)['answers' => self::answers($q)],
             ];
             [$status, $issues] = $linter->lint($data);
-            $duplicates = duplicate_detector::find_similar($text, [$bankcontext->id], $threshold);
             $items[] = [
                 'name' => format_string($q->name ?? '', true, ['escape' => false]),
                 'qtype' => $q->qtype,
                 'status' => $status,
                 'issues' => array_map(fn($i) => linter_engine::message($i), $issues),
-                'duplicates' => array_slice($duplicates, 0, 3),
+                'duplicates' => array_slice($duplicates[$key], 0, 3),
             ];
         }
         return $items;

@@ -35,6 +35,8 @@ let root = null;
 let config = {};
 let rules = [];
 let timer = null;
+let lastrequest = 0;
+let sent = false;
 let lastdepth = [];
 
 /**
@@ -215,16 +217,23 @@ const refresh = () => {
             return;
         }
         const pending = new Pending('qbank_academictoolkit/blueprint_builder:depth');
+        const number = ++lastrequest;
+        const errors = root.querySelector('[data-region="qbat-errors"]');
         try {
             const quiz = parseInt(root.querySelector('[data-region="qbat-quiz"]').value, 10) || 0;
             const result = await getPoolDepth(config.contextid, rules, quiz);
+            if (number !== lastrequest) {
+                // A later change is on its way, this answer is out of date.
+                return;
+            }
             await showDepth(result.rules);
             await updateSummary(result.rules);
-            const errors = root.querySelector('[data-region="qbat-errors"]');
             errors.classList.toggle('d-none', !result.errors.length);
             errors.textContent = result.errors.map((e) => e.message).join(' ');
         } catch (error) {
-            Notification.exception(error);
+            // The rules on the page are not saved yet: say what is wrong beside them instead of covering them.
+            errors.classList.remove('d-none');
+            errors.textContent = error.message;
         } finally {
             pending.resolve();
         }
@@ -260,6 +269,14 @@ const onSubmit = async(e) => {
         quiz.focus();
         Notification.addNotification({message: await getString('errorchoosequiz', 'qbank_academictoolkit'), type: 'error'});
     }
+    if (e.defaultPrevented) {
+        return;
+    }
+    // A second click while the server works would add a second set of questions to the quiz.
+    if (sent) {
+        e.preventDefault();
+    }
+    sent = true;
 };
 
 /**
@@ -275,6 +292,9 @@ export const init = (selector) => {
     config = JSON.parse(root.dataset.config);
     rules = [newRule()];
     renderRules();
+    window.addEventListener('pageshow', () => {
+        sent = false;
+    });
 
     root.addEventListener('input', (e) => {
         const fieldset = e.target.closest('[data-region="qbat-rule"]');

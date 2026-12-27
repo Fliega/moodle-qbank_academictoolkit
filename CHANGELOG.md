@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.0.3-beta
+
+- The coverage matrix, the readiness figures and the checks count only the questions of the bank list. The gaps of a Cloze
+  question were counted as questions of their own, so a bank with Cloze questions looked larger and less covered.
+- A new Cloze question that is started from a cell of the matrix gets the outcome and Bloom level of the cell. Its first gap
+  took them before.
+- Descriptions of learning outcomes keep texts such as "p<0.05". The first "<" cut the whole list after it when the settings
+  were saved. Outcomes that were lost have to be entered again.
+- Settings and blueprints of banks in deleted courses are removed by the task "semester hygiene". They stayed in the database.
+- The preview of an import looks for duplicates much faster in large banks: 200 questions against a bank of 2,000 take less
+  than a second instead of eight. Texts with a "<" are compared in full.
+- The rules of a blueprint stay on the page when the check of the bank fails, for example after the session has ended. A
+  double click no longer creates a blueprint twice.
+- The overview, the exam assembler and the Variant Studio no longer scroll sideways on phones, and text on coloured buttons is
+  readable in dark mode.
+
 ## 1.0.2-beta
 
 - The preview of a GIFT import works again. It ended with an error for every file.

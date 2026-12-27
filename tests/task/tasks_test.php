@@ -17,6 +17,7 @@
 namespace qbank_academictoolkit\task;
 
 use qbank_academictoolkit\manager\entry_meta;
+use qbank_academictoolkit\manager\profile_manager;
 use qbank_academictoolkit\manager\psychometric_sync;
 use qbank_academictoolkit\toolkit_test_helper;
 
@@ -109,6 +110,20 @@ final class tasks_test extends \advanced_testcase {
         $this->assertSame('2026-spring', semester_hygiene_task::term_label(make_timestamp(2026, 3, 1)));
         $this->assertSame('2026-summer', semester_hygiene_task::term_label(make_timestamp(2026, 7, 1)));
         $this->assertSame('2026-fall', semester_hygiene_task::term_label(make_timestamp(2026, 11, 1)));
+    }
+
+    public function test_settings_of_deleted_course_are_removed(): void {
+        global $DB;
+        profile_manager::set_purpose($this->bankcontext, 'highstakes_exam');
+        $other = $this->getDataGenerator()->create_module('qbank', ['course' => $this->getDataGenerator()->create_course()->id]);
+        $othercontext = \context_module::instance($other->cmid);
+        profile_manager::set_purpose($othercontext, 'highstakes_exam');
+        delete_course($this->course, false);
+
+        $this->expectOutputRegex('/Stamped exposure on 0 entries/');
+        (new semester_hygiene_task())->execute();
+        $left = $DB->get_fieldset_select('qbank_academictoolkit_bank_profile', 'contextid', '1 = 1');
+        $this->assertEquals([$othercontext->id], $left);
     }
 
     public function test_semester_hygiene(): void {

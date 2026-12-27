@@ -38,6 +38,8 @@ class duplicate_detector {
      * @return string
      */
     public static function normalise(string $text): string {
+        // Plain text such as "p<0.05" or "n < 30" has no tag there, but strip_tags() would cut the rest of the text.
+        $text = preg_replace('~<(?![a-z/!?])~i', '&lt;', $text) ?? $text;
         $text = html_entity_decode(strip_tags($text), ENT_QUOTES, 'UTF-8');
         $text = \core_text::strtolower($text);
         $text = preg_replace('/[^\p{L}\p{N}\s]+/u', ' ', $text);
@@ -83,8 +85,17 @@ class duplicate_detector {
      * @return float
      */
     public static function similarity(string $a, string $b): float {
-        $sa = self::shingles($a);
-        $sb = self::shingles($b);
+        return self::overlap(self::shingles($a), self::shingles($b));
+    }
+
+    /**
+     * Jaccard similarity of two sets of shingles, 0 to 1.
+     *
+     * @param array $sa shingle => true
+     * @param array $sb shingle => true
+     * @return float
+     */
+    protected static function overlap(array $sa, array $sb): float {
         if (!$sa || !$sb) {
             return 0.0;
         }
@@ -104,12 +115,26 @@ class duplicate_detector {
      * @return array list of ['questionid', 'name', 'similarity'] sorted by similarity
      */
     public static function find_similar(string $text, array $contextids, float $threshold): array {
+        return self::find_similar_many([$text], $contextids, $threshold)[0];
+    }
+
+    /**
+     * Find existing questions that resemble each of several texts, reading the bank only once.
+     *
+     * @param string[] $texts candidate question texts
+     * @param int[] $contextids contexts to search
+     * @param float $threshold 0 to 1
+     * @return array[] for each key of $texts a list as in {@see find_similar()}
+     */
+    public static function find_similar_many(array $texts, array $contextids, float $threshold): array {
         global $DB;
-        if (!$contextids || self::normalise($text) === '') {
-            return [];
+        $found = array_fill_keys(array_keys($texts), []);
+        $hashes = array_filter(array_map(fn($text) => self::hash((string)$text), $texts), fn($hash) => $hash !== null);
+        if (!$contextids || !$hashes) {
+            return $found;
         }
+        $shingles = array_map(fn($text) => self::shingles((string)$text), array_intersect_key($texts, $hashes));
         [$insql, $params] = $DB->get_in_or_equal($contextids, SQL_PARAMS_NAMED);
-        $params['hash'] = self::hash($text);
         $sql = "SELECT q.id, q.name, q.questiontext, m.texthash
                   FROM {question} q
                   JOIN {question_versions} qv ON qv.questionid = q.id
@@ -119,19 +144,38 @@ class duplicate_detector {
                  WHERE qc.contextid $insql
                    AND q.parent = 0
                    AND qv.version = (SELECT MAX(v.version) FROM {question_versions} v
-                                      WHERE v.questionbankentryid = qbe.id)
-              ORDER BY CASE WHEN m.texthash = :hash THEN 0 ELSE 1 END, q.id DESC";
-        $result = [];
-        $rs = $DB->get_recordset_sql($sql, $params, 0, self::MAX_CANDIDATES);
-        foreach ($rs as $row) {
-            $score = ($row->texthash !== null && $row->texthash === $params['hash'])
-                ? 1.0 : self::similarity($text, (string)$row->questiontext);
-            if ($score >= $threshold) {
-                $result[] = ['questionid' => (int)$row->id, 'name' => $row->name, 'similarity' => round($score * 100)];
+                                      WHERE v.questionbankentryid = qbe.id)";
+        $compare = function (\stdClass $row) use (&$found, $hashes, $shingles, $threshold): void {
+            $words = null;
+            foreach ($hashes as $key => $hash) {
+                if ($row->texthash === $hash) {
+                    $score = 1.0;
+                } else {
+                    $words ??= self::shingles((string)$row->questiontext);
+                    $score = self::overlap($shingles[$key], $words);
+                }
+                if ($score >= $threshold) {
+                    $found[$key][(int)$row->id] = [
+                        'questionid' => (int)$row->id, 'name' => $row->name, 'similarity' => round($score * 100),
+                    ];
+                }
             }
+        };
+        // The newest questions, then those with exactly the same text however old they are.
+        $rs = $DB->get_recordset_sql("$sql ORDER BY q.id DESC", $params, 0, self::MAX_CANDIDATES);
+        foreach ($rs as $row) {
+            $compare($row);
         }
         $rs->close();
-        usort($result, fn($a, $b) => $b['similarity'] <=> $a['similarity']);
-        return $result;
+        foreach (array_chunk(array_unique($hashes), 500) as $chunk) {
+            [$hashsql, $hashparams] = $DB->get_in_or_equal($chunk, SQL_PARAMS_NAMED, 'hash');
+            foreach ($DB->get_records_sql("$sql AND m.texthash $hashsql", $params + $hashparams) as $row) {
+                $compare($row);
+            }
+        }
+        foreach ($found as &$list) {
+            usort($list, fn($a, $b) => $b['similarity'] <=> $a['similarity']);
+        }
+        return $found;
     }
 }

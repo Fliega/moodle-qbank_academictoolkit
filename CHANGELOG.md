@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+Released on 2026-12-27. First stable version. The code is the same as in 1.0.3-beta.
+
+- All browser tests also run in Firefox now.
+
 ## 1.0.3-beta
 
 - Security: what learners typed in short answer and numerical questions was stored with the statistics of the question, and got

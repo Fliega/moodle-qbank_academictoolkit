@@ -31,12 +31,17 @@ import Notification from 'core/notification';
 import Pending from 'core/pending';
 import {getString, getStrings} from 'core/str';
 
+/** @type {number} Time in milliseconds after which another click means that the sending was stopped. */
+const RESEND_AFTER = 2000;
+
 let root = null;
 let config = {};
 let rules = [];
 let timer = null;
 let lastrequest = 0;
 let sent = false;
+let senttime = 0;
+let checked = false;
 let lastdepth = [];
 
 /**
@@ -207,6 +212,17 @@ const showDepth = async(results) => {
 };
 
 /**
+ * Say what is wrong beside the rules.
+ *
+ * @param {String} message
+ */
+const showProblem = (message) => {
+    const errors = root.querySelector('[data-region="qbat-errors"]');
+    errors.classList.remove('d-none');
+    errors.textContent = message;
+};
+
+/**
  * Ask the server for pool depth, debounced.
  */
 const refresh = () => {
@@ -232,8 +248,7 @@ const refresh = () => {
             errors.textContent = result.errors.map((e) => e.message).join(' ');
         } catch (error) {
             // The rules on the page are not saved yet: say what is wrong beside them instead of covering them.
-            errors.classList.remove('d-none');
-            errors.textContent = error.message;
+            showProblem(error.message);
         } finally {
             pending.resolve();
         }
@@ -246,37 +261,63 @@ const refresh = () => {
  * @param {SubmitEvent} e
  */
 const onSubmit = async(e) => {
-    const action = e.submitter?.value;
+    if (checked) {
+        checked = false;
+        return;
+    }
+    const button = e.submitter;
+    const action = button?.value;
+    e.preventDefault();
     root.querySelector('[data-region="qbat-rules-json"]').value = JSON.stringify(rules);
     const name = root.querySelector('[data-region="qbat-blueprint-name"]');
     const quiz = root.querySelector('[data-region="qbat-quiz"]');
     name.classList.remove('is-invalid');
     quiz.classList.remove('is-invalid');
     if (!rules.length || rules.some((r) => r.count < 1 || r.count > 200)) {
-        e.preventDefault();
         Notification.addNotification({message: await getString('blueprintnorules', 'qbank_academictoolkit'), type: 'error'});
         return;
     }
     if (action === 'save' && !name.value.trim()) {
-        e.preventDefault();
         name.classList.add('is-invalid');
         name.focus();
         Notification.addNotification({message: await getString('errorblueprintname', 'qbank_academictoolkit'), type: 'error'});
+        return;
     }
     if (action === 'assemble' && quiz.value === '0') {
-        e.preventDefault();
         quiz.classList.add('is-invalid');
         quiz.focus();
         Notification.addNotification({message: await getString('errorchoosequiz', 'qbank_academictoolkit'), type: 'error'});
-    }
-    if (e.defaultPrevented) {
         return;
     }
-    // A second click while the server works would add a second set of questions to the quiz.
+    // A second click while the server works would add a second set of questions to the quiz. When the page is still here
+    // after a while, the sending was probably stopped: say so, and let the next click send it again.
     if (sent) {
-        e.preventDefault();
+        if (senttime && Date.now() - senttime > RESEND_AFTER) {
+            sent = false;
+            showProblem(await getString('errorsentalready', 'qbank_academictoolkit'));
+            root.querySelector('[data-region="qbat-errors"]').scrollIntoView({block: 'nearest'});
+        }
+        return;
     }
     sent = true;
+    senttime = 0;
+    // Sending the form leaves the page. Ask first: without a session or connection the rules would be gone.
+    const pending = new Pending('qbank_academictoolkit/blueprint_builder:submit');
+    try {
+        const result = await getPoolDepth(config.contextid, rules, parseInt(quiz.value, 10) || 0);
+        if (result.errors.length) {
+            throw new Error(result.errors.map((error) => error.message).join(' '));
+        }
+        checked = true;
+        senttime = Date.now();
+        e.target.requestSubmit(button);
+    } catch (error) {
+        sent = false;
+        showProblem(error.message);
+        root.querySelector('[data-region="qbat-errors"]').scrollIntoView({block: 'nearest'});
+    } finally {
+        pending.resolve();
+    }
 };
 
 /**
@@ -291,6 +332,14 @@ export const init = (selector) => {
     }
     config = JSON.parse(root.dataset.config);
     rules = [newRule()];
+    if (config.draft) {
+        rules = config.draft.rules.length ? config.draft.rules : rules;
+        root.querySelector('[data-region="qbat-blueprint-id"]').value = config.draft.blueprintid;
+        root.querySelector('[data-region="qbat-blueprint-name"]').value = config.draft.name;
+        const quiz = root.querySelector('[data-region="qbat-quiz"]');
+        quiz.value = config.draft.quizcmid;
+        quiz.value = quiz.selectedOptions[0]?.disabled ? 0 : quiz.value || 0;
+    }
     renderRules();
     window.addEventListener('pageshow', () => {
         sent = false;

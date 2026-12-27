@@ -23,7 +23,7 @@
     Author Fliega
 
     Example context (json):
-    {"questionid": 12, "name": "Ohm law", "version": 3, "isdraft": true, "badgelabel": "1 error", "badgestyle": "danger", "issues": [{"code": "imgalt", "severity": "error", "style": "danger", "severitylabel": "Error", "message": "Image 1 has no alternative text.", "fix": "alttext", "index": 0, "src": "#"}], "canfix": true, "canapprove": true, "history": [], "editurl": "#", "position": "1 / 4", "outcomecode": "LO-3", "outcomes": [{"code": "LO-3", "description": "Analyse respiration", "selected": true}], "blooms": [{"level": 4, "name": "Analyse", "selected": true}], "canclassify": true, "quizzes": 3, "usagelabel": "Used in 3 quizzes", "live": 0, "hasstats": true, "attempts": 212, "facility": "72 %", "discrimination": "0.41", "options": [{"label": "Option A", "pct": 68, "width": 68, "correct": true, "dead": false}], "hasoptions": true}
+    {"questionid": 12, "name": "Ohm law", "version": 3, "isdraft": true, "badgelabel": "1 error", "badgestyle": "danger", "issues": [{"code": "imgalt", "severity": "error", "style": "danger", "severitylabel": "Error", "message": "Image 1 has no alternative text.", "fix": "alttext", "index": 0, "src": "#"}], "canfix": true, "canapprove": true, "history": [], "editurl": "#", "position": "1 / 4", "outcomecode": "LO-3", "outcomes": [{"code": "LO-3", "description": "Analyse respiration", "selected": true}], "blooms": [{"level": 4, "name": "Analyse", "selected": true}], "canclassify": true, "quizzes": 3, "usagelabel": "Used in 3 quizzes", "live": 0, "hasstats": true, "attempts": 212, "facility": "72 %", "discrimination": "0.41", "options": [{"label": "Option A", "haspct": true, "pct": 68, "width": 68, "correct": true, "dead": false}], "hasoptions": true}
 }}
 <div class="qbat-inspector" data-questionid="{{questionid}}">
     <div class="d-flex justify-content-between align-items-start mb-2 pe-4">
@@ -113,8 +113,10 @@
             {{#options}}
             <li class="d-flex align-items-center gap-2 mb-1">
                 <span class="qbat-option-label text-truncate">{{label}}{{#correct}} <span class="text-success">({{#str}} correct, question {{/str}})</span>{{/correct}}</span>
+                {{#haspct}}
                 <span class="progress flex-grow-1" role="img" aria-label="{{pct}}%"><span class="progress-bar {{#correct}}bg-success{{/correct}}{{^correct}}bg-warning{{/correct}}" style="width: {{width}}%"></span></span>
                 <span class="text-end qbat-option-pct">{{pct}}%</span>
+                {{/haspct}}
                 {{#dead}}<span class="badge rounded-pill text-bg-danger">{{#str}} deaddistractor, qbank_academictoolkit {{/str}}</span>{{/dead}}
             </li>
             {{/options}}

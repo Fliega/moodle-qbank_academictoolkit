@@ -69,7 +69,8 @@ Cases marked (automatic) are also covered by a unit or browser test.
 - [ ] TP-26 Recalculate the statistics of "Midterm" and run the task "sync psychometrics". Question 8 is flagged.
 - [ ] TP-27 Create 100 variants. A table with 101 rows is refused.
 - [ ] TP-28 Export the coverage as CSV and PDF. "p<0.05" and "A & B" are complete.
-- [ ] TP-29 Set the alternative text of an image in a question that learners have attempted. It is refused with the reason.
+- [ ] TP-29 Open the inspector for a question with an image that learners have attempted. It names the missing alternative text
+  and offers no field for it. The web service `qbank_academictoolkit_quickfix_alt_text` refuses with the reason.
 
 ## Rights per bank and category
 
@@ -91,6 +92,12 @@ Cases marked (automatic) are also covered by a unit or browser test.
 - [ ] TP-42 Slow the network down to 8 seconds per request and change a rule three times. The figures belong to the last
   change.
 - [ ] TP-43 Click *Save* of a blueprint twice. One blueprint is stored.
+- [ ] TP-47 Write a blueprint with two rules, end the session in a second tab and click *Save blueprint*. Repeat it with the
+  network switched off. A message appears, name and rules stay. (automatic)
+- [ ] TP-48 Ask for more questions than the bank has and click *Assemble exam*. The message names the rule and the number of
+  questions, and name, rules and quiz are still there. With a smaller number it works. (automatic)
+- [ ] TP-49 Slow the network down, click *Save blueprint* and press Escape. After two seconds another click says that no answer
+  has arrived, and one more click saves the blueprint. (automatic)
 - [ ] TP-44 Upload a file that is not GIFT or XML. The message says so, nothing is imported.
 - [ ] TP-45 Delete a category that a saved blueprint uses. The blueprint opens and marks the rule.
 - [ ] TP-46 Disable the plugin under *Manage question bank plugins*. The question bank works without its columns.

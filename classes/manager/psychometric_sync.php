@@ -144,6 +144,36 @@ class psychometric_sync {
     }
 
     /**
+     * Figures of the answers of a question from the stored response counts.
+     *
+     * Counts stored before version 1.0.3 have keys that end at the first "<". They are used when they belong to one answer
+     * only. When several answers share such a key, nobody can tell which one was chosen, and the figure is unknown.
+     *
+     * @param array $distractors stored counts, keyed by normalised text
+     * @param \stdClass[] $answers answers of the question, keyed by id
+     * @return array answer id => ['known' => bool, 'pct' => float|null], without a figure when nobody chose the answer
+     */
+    public static function answer_figures(array $distractors, array $answers): array {
+        $keys = [];
+        $oldkeys = [];
+        foreach ($answers as $id => $answer) {
+            $plain = html_to_text((string)$answer->answer, 0, false);
+            $keys[$id] = duplicate_detector::normalise($plain);
+            $oldkeys[$id] = duplicate_detector::normalise(strip_tags($plain));
+        }
+        $shared = array_count_values($oldkeys);
+        $figures = [];
+        foreach ($keys as $id => $key) {
+            $old = $oldkeys[$id];
+            $isold = !isset($distractors[$key]) && $old !== $key && isset($distractors[$old]);
+            $entry = $distractors[$isold ? $old : $key] ?? null;
+            $known = (bool)$distractors && (!$isold || $shared[$old] === 1);
+            $figures[$id] = ['known' => $known, 'pct' => $known && $entry ? (float)$entry['pct'] : null];
+        }
+        return $figures;
+    }
+
+    /**
      * Response counts per normalised answer text.
      *
      * Keyed by text rather than answer id because ids change with every question version.

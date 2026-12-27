@@ -50,5 +50,11 @@ function xmldb_qbank_academictoolkit_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026121501, 'qbank', 'academictoolkit');
     }
 
+    if ($oldversion < 2026122700) {
+        // Text hashes of questions with a "<" were made from the text before it, so exact duplicates were missed.
+        \qbank_academictoolkit\task\lint_bank_task::queue(0);
+        upgrade_plugin_savepoint(true, 2026122700, 'qbank', 'academictoolkit');
+    }
+
     return true;
 }

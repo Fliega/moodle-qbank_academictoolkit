@@ -26,9 +26,13 @@
  */
 
 import Config from 'core/config';
+import {getString} from 'core/str';
 
 /** @type {number} Longest wait for a reply, in milliseconds. */
 const TIMEOUT = 60000;
+
+/** @type {Promise<string>} Loaded with the page: without a connection it could not be fetched any more. */
+const unreachable = getString('errorunreachable', 'qbank_academictoolkit');
 
 /**
  * Calls a web service.
@@ -40,6 +44,7 @@ const TIMEOUT = 60000;
 export const request = async(methodname, args) => {
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), TIMEOUT);
+    let result;
     try {
         const response = await fetch(`${Config.wwwroot}/lib/ajax/service.php?sesskey=${Config.sesskey}&info=${methodname}`, {
             method: 'POST',
@@ -51,12 +56,15 @@ export const request = async(methodname, args) => {
             throw new Error(`HTTP ${response.status}`);
         }
         const reply = await response.json();
-        const result = Array.isArray(reply) ? reply[0] : reply;
-        if (result.error) {
-            throw result.exception || new Error(result.error);
-        }
-        return result.data;
+        result = Array.isArray(reply) ? reply[0] : reply;
+    } catch (error) {
+        // No connection, no reply in time, or a reply of a server in trouble. The texts of the browser help nobody.
+        throw new Error(await unreachable);
     } finally {
         clearTimeout(timer);
     }
+    if (result.error) {
+        throw result.exception || new Error(result.error);
+    }
+    return result.data;
 };

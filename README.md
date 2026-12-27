@@ -106,8 +106,8 @@ All images are mockups of a Moodle 5 site with sample data, not screen captures.
 
 | What | How much, version 1.0.3-beta |
 | --- | --- |
-| Unit tests | 92 tests with 578 checks, on Moodle 5.3 with PostgreSQL and MariaDB |
-| Browser tests | 9 scenarios with 95 steps in Chrome on Moodle 5.3 |
+| Unit tests | 93 tests with 590 checks, on Moodle 5.3 with PostgreSQL and MariaDB |
+| Browser tests | 13 scenarios with 171 steps in Chrome on Moodle 5.3 |
 | Data | a shared bank with 2,000 questions, an import of 200 questions, a quiz with 60 attempts, backup and restore |
 | Roles | author, reviewer, learner, administrator and a teacher of another course, also with ids of other banks and a wrong session key |
 | Layout | overview, assembler, coverage and variants in four widths, light and dark |

@@ -11,8 +11,14 @@
 - Settings and blueprints of banks in deleted courses are removed by the task "semester hygiene". They stayed in the database.
 - The preview of an import looks for duplicates much faster in large banks: 200 questions against a bank of 2,000 take less
   than a second instead of eight. Texts with a "<" are compared in full.
-- The rules of a blueprint stay on the page when the check of the bank fails, for example after the session has ended. A
-  double click no longer creates a blueprint twice.
+- The rules of a blueprint stay on the page when the session has ended, the connection is lost, or the server refuses the
+  blueprint, for example because a rule asks for too many questions. They were lost, and an empty form appeared. A double click no longer creates a blueprint twice.
+- When the sending of a blueprint was stopped, the next click says that no answer has arrived, and another click sends it
+  again. The buttons did nothing before.
+- The figures of answers with a "<", such as "n<30", are complete in the X-Ray and the inspector. Figures from finished
+  quizzes are shown when it is certain to which answer they belong.
+- The update queues a check of all questions, because duplicates with a "<" were missed. It runs with the next cron, about
+  three seconds for 2,000 questions.
 - The overview, the exam assembler and the Variant Studio no longer scroll sideways on phones, and text on coloured buttons is
   readable in dark mode.
 

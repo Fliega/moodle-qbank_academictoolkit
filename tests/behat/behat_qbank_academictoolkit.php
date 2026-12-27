@@ -36,4 +36,28 @@ class behat_qbank_academictoolkit extends behat_base {
     public function the_session_ends(string $username): void {
         \core\session\manager::destroy_user_sessions($this->get_user_id_by_identifier($username));
     }
+
+    /**
+     * Stops the page change after the next sending of the form, as the Escape key does.
+     *
+     * @Given sending the blueprint is stopped beside the academic toolkit
+     */
+    public function sending_is_stopped(): void {
+        $this->execute_script("const stop = (e) => {
+                if (!e.defaultPrevented) {
+                    e.preventDefault();
+                    window.removeEventListener('submit', stop);
+                }
+            };
+            window.addEventListener('submit', stop);");
+    }
+
+    /**
+     * Lets every further request of the page fail.
+     *
+     * @Given the connection is lost beside the academic toolkit
+     */
+    public function the_connection_is_lost(): void {
+        $this->execute_script("window.fetch = () => Promise.reject(new TypeError('Failed to fetch'));");
+    }
 }

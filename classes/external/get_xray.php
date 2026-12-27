@@ -21,7 +21,6 @@ use core_external\external_function_parameters;
 use core_external\external_multiple_structure;
 use core_external\external_single_structure;
 use core_external\external_value;
-use qbank_academictoolkit\manager\duplicate_detector;
 use qbank_academictoolkit\manager\psychometric_sync;
 
 /**
@@ -91,11 +90,11 @@ class get_xray extends external_api {
         $stats = psychometric_sync::get_many([(int)$data->questionbankentryid])[(int)$data->questionbankentryid] ?? null;
         $distractors = $stats && $stats->distractorjson ? (array)json_decode($stats->distractorjson, true) : [];
 
+        $figures = psychometric_sync::answer_figures($distractors, $data->options->answers ?? []);
         $answers = [];
-        foreach ($data->options->answers ?? [] as $answer) {
+        foreach ($data->options->answers ?? [] as $id => $answer) {
             $fraction = (float)$answer->fraction;
-            $key = duplicate_detector::normalise(html_to_text((string)$answer->answer, 0, false));
-            $pct = $distractors[$key]['pct'] ?? null;
+            ['known' => $known, 'pct' => $pct] = $figures[$id];
             $answers[] = [
                 'text' => self::format(
                     (string)$answer->answer,
@@ -115,9 +114,9 @@ class get_xray extends external_api {
                     'answerfeedback',
                     (int)$answer->id
                 ),
-                'haspct' => $distractors && $pct !== null,
-                'pct' => $pct === null ? 0.0 : (float)$pct,
-                'dead' => $distractors && $fraction <= 0 && (float)($pct ?? 0) == 0.0,
+                'haspct' => $pct !== null,
+                'pct' => $pct ?? 0.0,
+                'dead' => $known && $fraction <= 0 && (float)$pct == 0.0,
             ];
         }
         $qtype = \question_bank::get_qtype($data->qtype, false);

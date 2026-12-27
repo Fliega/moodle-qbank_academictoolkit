@@ -69,6 +69,7 @@ if ($view === 'coverage' && $action === 'pretag' && confirm_sesskey()) {
 if ($view === 'assembler') {
     require_capability('qbank/academictoolkit:manageblueprints', $context);
 }
+$draft = null;
 if ($view === 'assembler' && $action !== '') {
     require_sesskey();
     if ($action === 'delete') {
@@ -77,27 +78,31 @@ if ($view === 'assembler' && $action !== '') {
     }
     $rules = json_decode(required_param('rules', PARAM_RAW), true);
     [$clean, $errors] = blueprint_assembler::clean_rules(is_array($rules) ? $rules : [], $context);
-    if ($errors) {
-        redirect($url, $errors[0]['message'], null, \core\output\notification::NOTIFY_ERROR);
-    }
-    if ($action === 'save') {
-        blueprint_assembler::save(
-            $context,
-            optional_param('blueprintid', 0, PARAM_INT),
-            required_param('name', PARAM_TEXT),
-            $clean
-        );
-        redirect($url, get_string('blueprintsaved', 'qbank_academictoolkit'), null, \core\output\notification::NOTIFY_SUCCESS);
-    }
-    if ($action === 'assemble') {
-        $quizcmid = required_param('quizcmid', PARAM_INT);
-        try {
-            $count = blueprint_assembler::assemble($clean, $context, $quizcmid);
-        } catch (moodle_exception $e) {
-            redirect($url, $e->getMessage(), null, \core\output\notification::NOTIFY_ERROR);
+    // Shown again when the server refuses the blueprint, so that nothing has to be typed twice.
+    $draft = ['name' => optional_param('name', '', PARAM_TEXT), 'blueprintid' => optional_param('blueprintid', 0, PARAM_INT),
+        'quizcmid' => optional_param('quizcmid', 0, PARAM_INT), 'rules' => $clean];
+    $count = null;
+    $problem = $errors ? $errors[0]['message'] : '';
+    try {
+        if (!$errors && $action === 'save') {
+            blueprint_assembler::save($context, $draft['blueprintid'], $draft['name'], $clean);
+        } else if (!$errors && $action === 'assemble') {
+            $count = blueprint_assembler::assemble($clean, $context, $draft['quizcmid']);
         }
+    } catch (dml_missing_record_exception $e) {
+        // Somebody else has deleted the blueprint or the quiz. The next attempt saves a new blueprint.
+        $problem = $e->getMessage();
+        $draft['blueprintid'] = $action === 'save' ? 0 : $draft['blueprintid'];
+    } catch (moodle_exception $e) {
+        $problem = $e->getMessage();
+    }
+    if ($problem !== '') {
+        \core\notification::error($problem);
+    } else if ($action === 'save') {
+        redirect($url, get_string('blueprintsaved', 'qbank_academictoolkit'), null, \core\output\notification::NOTIFY_SUCCESS);
+    } else if ($action === 'assemble') {
         redirect(
-            new moodle_url('/mod/quiz/edit.php', ['cmid' => $quizcmid]),
+            new moodle_url('/mod/quiz/edit.php', ['cmid' => $draft['quizcmid']]),
             get_string('assembled', 'qbank_academictoolkit', $count),
             null,
             \core\output\notification::NOTIFY_SUCCESS
@@ -301,7 +306,7 @@ switch ($view) {
     case 'assembler':
         echo $output->render_from_template(
             'qbank_academictoolkit/assembler',
-            \qbank_academictoolkit\output\assembler_page::export($context, $cmid, $url)
+            \qbank_academictoolkit\output\assembler_page::export($context, $cmid, $url, $draft)
         );
         break;
 

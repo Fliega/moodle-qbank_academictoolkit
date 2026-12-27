@@ -105,13 +105,14 @@ class restore_qbank_academictoolkit_plugin extends restore_qbank_plugin {
         if (!$target = $this->new_entry()) {
             return;
         }
-        [$entryid] = $target;
+        [$entryid, , $questionid] = $target;
         if ($DB->record_exists('qbank_academictoolkit_psychometrics', ['questionbankentryid' => $entryid])) {
             return;
         }
         unset($data->id);
         $data->questionbankentryid = $entryid;
-        $DB->insert_record('qbank_academictoolkit_psychometrics', $data);
+        $newid = $DB->insert_record('qbank_academictoolkit_psychometrics', $data);
+        $this->set_mapping('qbat_psychometrics', $newid, $questionid);
     }
 
     /**
@@ -231,6 +232,11 @@ class restore_qbank_academictoolkit_plugin extends restore_qbank_plugin {
                 $DB->set_field('qbank_academictoolkit_entry_meta', 'variantparentid', $newparent, ['id' => $metaid]);
             }
         }
+
+        // Backups of earlier versions hold what learners typed. The answers of all versions are known only now.
+        \qbank_academictoolkit\manager\psychometric_sync::forget_typed_responses(
+            array_keys($this->take_parked('qbat_psychometrics'))
+        );
 
         $contexts = [];
         foreach ($this->take_parked('qbat_bankprofile') as $id => $questionid) {

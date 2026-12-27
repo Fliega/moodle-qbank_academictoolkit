@@ -48,6 +48,10 @@ class question_observer {
         if (!$DB->record_exists('question_versions', ['questionid' => $questionid])) {
             return;
         }
+        // The gaps of a Cloze question are saved first, as questions of their own. They are not part of the bank list.
+        if ((int)$DB->get_field('question', 'parent', ['id' => $questionid]) !== 0) {
+            return;
+        }
         try {
             $meta = linter_engine::lint_and_store($questionid);
         } catch (\Throwable $e) {

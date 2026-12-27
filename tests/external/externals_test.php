@@ -254,6 +254,37 @@ final class externals_test extends \advanced_testcase {
         $this->assertContains('R&D', array_column($page['quizzes'], 'name'));
     }
 
+    /**
+     * Figures stored before texts such as "n<30" were compared in full are still found, but never shown for the wrong answer.
+     */
+    public function test_answer_figures_of_earlier_versions(): void {
+        $html = fn(string $text): array => ['text' => s($text), 'format' => FORMAT_HTML];
+        $q = $this->create_mc(['answer' => [$html('Three'), $html('p<0.05'), $html('n<30'), $html('n<50')]]);
+        $stored = fn(string $label, int $pct): array => ['label' => $label, 'count' => $pct, 'pct' => $pct];
+        $figures = function (array $distractors) use ($q): array {
+            $this->toolkit_generator()->set_psychometrics((int)$q->id, ['attemptcount' => 100, 'facilityindex' => 50,
+                'distractorjson' => json_encode($distractors)]);
+            $xray = $this->call('qbank_academictoolkit_get_xray', ['questionid' => $q->id])['answers'];
+            $report = $this->call('qbank_academictoolkit_get_lint_report', ['questionid' => $q->id])['options'];
+            $this->assertSame(array_column($xray, 'dead'), array_column($report, 'dead'));
+            return [array_map(fn($a) => $a['haspct'] ? $a['pct'] : null, $xray), array_column($xray, 'dead'),
+                array_map(fn($o) => $o['haspct'] ? $o['pct'] : null, $report)];
+        };
+
+        // Earlier versions cut the text at the "<", so "n<30" and "n<50" share a key: nobody can tell them apart.
+        [$xray, $dead, $report] = $figures(['three' => $stored('Three', 50), 'p' => $stored('p<0.05', 30),
+            'n' => $stored('n<30', 20)]);
+        $this->assertEquals([50, 30, null, null], $xray);
+        $this->assertSame([false, false, false, false], $dead);
+        $this->assertEquals([50, 30, null, null], $report);
+
+        // Present figures: an answer that nobody chose is still marked.
+        [$xray, $dead, $report] = $figures(['three' => $stored('Three', 50), 'n 30' => $stored('n<30', 50)]);
+        $this->assertEquals([50, null, 50, null], $xray);
+        $this->assertSame([false, true, false, true], $dead);
+        $this->assertEquals([50, 0, 50, 0], $report);
+    }
+
     public function test_get_usage(): void {
         $q = $this->create_mc();
         $quiz = $this->getDataGenerator()->create_module('quiz', ['course' => $this->course->id, 'name' => 'Klausur Statistik']);

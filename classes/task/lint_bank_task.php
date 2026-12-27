@@ -58,6 +58,7 @@ class lint_bank_task extends \core\task\adhoc_task {
         }
         $sql = "SELECT qv.questionid
                   FROM {question_versions} qv
+                  JOIN {question} q ON q.id = qv.questionid AND q.parent = 0
                   JOIN {question_bank_entries} qbe ON qbe.id = qv.questionbankentryid
                   JOIN {question_categories} qc ON qc.id = qbe.questioncategoryid
                  WHERE qv.version = (SELECT MAX(v.version) FROM {question_versions} v WHERE v.questionbankentryid = qbe.id)

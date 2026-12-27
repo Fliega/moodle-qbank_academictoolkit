@@ -62,6 +62,7 @@ class rollup_manager {
                   JOIN {context} ctx ON ctx.id = qc.contextid AND ctx.contextlevel = :modlevel
                   JOIN {course_modules} cm ON cm.id = ctx.instanceid
                   JOIN {question_versions} qv ON qv.questionbankentryid = qbe.id
+                  JOIN {question} q ON q.id = qv.questionid AND q.parent = 0
              LEFT JOIN {qbank_academictoolkit_entry_meta} m ON m.questionbankentryid = qbe.id
              LEFT JOIN {qbank_academictoolkit_psychometrics} p ON p.questionbankentryid = qbe.id
                  WHERE " . $DB->sql_like('ctx.path', ':path') . "
@@ -202,6 +203,7 @@ class rollup_manager {
                   FROM {question_bank_entries} qbe
                   JOIN {question_categories} qc ON qc.id = qbe.questioncategoryid
                   JOIN {question_versions} qv ON qv.questionbankentryid = qbe.id
+                  JOIN {question} q ON q.id = qv.questionid AND q.parent = 0
              LEFT JOIN {qbank_academictoolkit_entry_meta} m ON m.questionbankentryid = qbe.id
              LEFT JOIN {qbank_academictoolkit_psychometrics} p ON p.questionbankentryid = qbe.id
                  WHERE qc.contextid = :contextid AND qv.status <> :hidden

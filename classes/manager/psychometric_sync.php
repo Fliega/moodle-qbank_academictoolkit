@@ -33,6 +33,9 @@ use qbank_academictoolkit\local\toolkit;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class psychometric_sync {
+    /** @var string Key of all responses that are no answer of the question. Normalised texts have no capital letters. */
+    public const OTHER = 'OTHER';
+
     /**
      * Synchronise entries whose statistics changed since the last run.
      *
@@ -59,8 +62,13 @@ class psychometric_sync {
                                             FROM {question_statistics} qs
                                             JOIN {question_versions} qv ON qv.questionid = qs.questionid
                                            WHERE $where", $params);
+        // The report can store responses later than the other statistics.
+        $changed = array_merge($changed, $DB->get_fieldset_sql("SELECT DISTINCT qv.questionbankentryid
+                                                                  FROM {question_response_analysis} qs
+                                                                  JOIN {question_versions} qv ON qv.questionid = qs.questionid
+                                                                 WHERE $where", $params));
         $count = 0;
-        foreach (array_chunk(array_map('intval', $changed), 500) as $chunk) {
+        foreach (array_chunk(array_unique(array_map('intval', $changed)), 500) as $chunk) {
             $count += self::recompute($chunk);
         }
         if ($entryids === null) {
@@ -144,46 +152,160 @@ class psychometric_sync {
     }
 
     /**
+     * Figures of the answers of a question from the stored response counts.
+     *
+     * Counts stored before version 1.0.3 have keys that end at the first "<". They are used when they belong to one answer
+     * only. When several answers share such a key, nobody can tell which one was chosen, and the figure is unknown.
+     *
+     * @param array $distractors stored counts, keyed by normalised text
+     * @param \stdClass[] $answers answers of the question, keyed by id
+     * @return array answer id => ['known' => bool, 'pct' => float|null], without a figure when nobody chose the answer
+     */
+    public static function answer_figures(array $distractors, array $answers): array {
+        $keys = [];
+        $oldkeys = [];
+        foreach ($answers as $id => $answer) {
+            $plain = html_to_text((string)$answer->answer, 0, false);
+            $keys[$id] = duplicate_detector::normalise($plain);
+            $oldkeys[$id] = duplicate_detector::normalise(strip_tags($plain));
+        }
+        $shared = array_count_values($oldkeys);
+        $figures = [];
+        foreach ($keys as $id => $key) {
+            $old = $oldkeys[$id];
+            $isold = !isset($distractors[$key]) && $old !== $key && isset($distractors[$old]);
+            $entry = $distractors[$isold ? $old : $key] ?? null;
+            $known = (bool)$distractors && (!$isold || $shared[$old] === 1);
+            $figures[$id] = ['known' => $known, 'pct' => $known && $entry ? (float)$entry['pct'] : null];
+        }
+        return $figures;
+    }
+
+    /**
      * Response counts per normalised answer text.
      *
-     * Keyed by text rather than answer id because ids change with every question version.
+     * Keyed by text rather than answer id because ids change with every question version. What learners typed is not kept:
+     * responses that are no answer of the question are counted together. The figures cover the last try of everybody who has
+     * answered. The recalculation task of core stores all tries only: without a second try they are the last ones, and without
+     * people who have not answered. With a second try, the last ones cannot be told, so these counts are left out.
      *
      * @param int[] $entryids
-     * @return array entryid => [normalised text => ['label' => string, 'count' => int, 'pct' => float]]
+     * @return array entryid => [normalised text or OTHER => ['count' => int, 'pct' => float]]
      */
     protected static function distractors(array $entryids): array {
         global $DB;
         [$insql, $params] = $DB->get_in_or_equal($entryids, SQL_PARAMS_NAMED);
-        $params['lasttry'] = 'lasttry';
-        $sql = "SELECT ra.id, qv.questionbankentryid, ra.response, ra.hashcode, ra.variant, ra.subqid, ra.timemodified, rc.rcount
-                  FROM {question_response_analysis} ra
+        $where = "FROM {question_response_analysis} ra
                   JOIN {question_response_count} rc ON rc.analysisid = ra.id
                   JOIN {question_versions} qv ON qv.questionid = ra.questionid
-                 WHERE qv.questionbankentryid $insql AND ra.whichtries = :lasttry
+                 WHERE qv.questionbankentryid $insql AND ra.aid IS NOT NULL";
+        $usable = [];
+        $rs = $DB->get_recordset_sql("SELECT ra.hashcode, ra.questionid, ra.whichtries, MAX(rc.try) AS tries $where
+                                    GROUP BY ra.hashcode, ra.questionid, ra.whichtries", $params);
+        foreach ($rs as $row) {
+            $key = "$row->hashcode/$row->questionid";
+            if ($row->whichtries === \question_attempt::LAST_TRY) {
+                $usable[$key] = $row->whichtries;
+            } else if ($row->whichtries === \question_attempt::ALL_TRIES && (int)$row->tries === 1) {
+                $usable[$key] ??= $row->whichtries;
+            }
+        }
+        $rs->close();
+        $sql = "SELECT ra.id, qv.questionbankentryid, ra.questionid, ra.whichtries, ra.response, ra.hashcode, ra.variant, ra.subqid,
+                       ra.timemodified, rc.rcount
+                       $where
               ORDER BY ra.timemodified DESC";
+        $answers = self::answer_keys($entryids);
         $seen = [];
         $result = [];
         $rs = $DB->get_recordset_sql($sql, $params);
         foreach ($rs as $row) {
+            if (($usable["$row->hashcode/$row->questionid"] ?? '') !== $row->whichtries) {
+                continue;
+            }
             $entryid = (int)$row->questionbankentryid;
             $text = duplicate_detector::normalise((string)$row->response);
             // One count per hash and response: newer recalculations replace older ones.
-            $key = implode("/", [$entryid, $row->hashcode, $row->variant, $row->subqid, $text]);
+            $key = implode("/", [$entryid, $row->hashcode, $row->variant, $row->subqid, $row->response]);
             if (isset($seen[$key]) || $text === '') {
                 continue;
             }
             $seen[$key] = true;
-            $result[$entryid][$text] ??= ['label' => shorten_text((string)$row->response, 80), 'count' => 0, 'pct' => 0.0];
+            $text = isset($answers[$entryid][$text]) ? $text : self::OTHER;
+            $result[$entryid][$text] ??= ['count' => 0, 'pct' => 0.0];
             $result[$entryid][$text]['count'] += (int)$row->rcount;
         }
         $rs->close();
-        foreach ($result as $entryid => $answers) {
-            $total = array_sum(array_column($answers, 'count'));
-            foreach ($answers as $text => $answer) {
-                $result[$entryid][$text]['pct'] = $total ? round(100 * $answer['count'] / $total, 1) : 0.0;
+        return array_map(self::with_shares(...), $result);
+    }
+
+    /**
+     * Adds the percentages to response counts.
+     *
+     * @param array $counts
+     * @return array
+     */
+    protected static function with_shares(array $counts): array {
+        $total = array_sum(array_column($counts, 'count'));
+        foreach ($counts as $text => $entry) {
+            $counts[$text]['pct'] = $total ? round(100 * $entry['count'] / $total, 1) : 0.0;
+        }
+        return $counts;
+    }
+
+    /**
+     * Normalised texts of the answers of all versions of some entries.
+     *
+     * @param int[] $entryids
+     * @param bool $old also the keys used before version 1.0.3, which end at the first "<"
+     * @return array entryid => [normalised text => true]
+     */
+    protected static function answer_keys(array $entryids, bool $old = false): array {
+        global $DB;
+        if (!$entryids) {
+            return [];
+        }
+        [$insql, $params] = $DB->get_in_or_equal($entryids, SQL_PARAMS_NAMED);
+        $rs = $DB->get_recordset_sql("SELECT a.id, a.answer, qv.questionbankentryid
+                                        FROM {question_answers} a
+                                        JOIN {question_versions} qv ON qv.questionid = a.question
+                                       WHERE qv.questionbankentryid $insql", $params);
+        $keys = [];
+        foreach ($rs as $row) {
+            $plain = html_to_text((string)$row->answer, 0, false);
+            $keys[(int)$row->questionbankentryid][duplicate_detector::normalise($plain)] = true;
+            if ($old) {
+                $keys[(int)$row->questionbankentryid][duplicate_detector::normalise(strip_tags($plain))] = true;
             }
         }
-        return $result;
+        $rs->close();
+        return $keys;
+    }
+
+    /**
+     * Removes what learners typed from stored response counts, as saved by versions before 1.0.3 and found in their backups.
+     *
+     * @param int[]|null $ids rows of the statistics table, null for all
+     */
+    public static function forget_typed_responses(?array $ids = null): void {
+        global $DB;
+        $table = 'qbank_academictoolkit_psychometrics';
+        $ids ??= $DB->get_fieldset_select($table, 'id', 'distractorjson IS NOT NULL');
+        foreach (array_chunk($ids, 500) as $chunk) {
+            $rows = $DB->get_records_list($table, 'id', $chunk, '', 'id, questionbankentryid, distractorjson');
+            $answers = self::answer_keys(array_column($rows, 'questionbankentryid'), true);
+            foreach ($rows as $row) {
+                $counts = [];
+                foreach ((array)json_decode((string)$row->distractorjson, true) as $text => $entry) {
+                    $key = isset($answers[$row->questionbankentryid][$text]) ? $text : self::OTHER;
+                    $counts[$key] = ['count' => ($counts[$key]['count'] ?? 0) + (int)($entry['count'] ?? 0), 'pct' => 0.0];
+                }
+                $json = $counts ? json_encode(self::with_shares($counts)) : null;
+                if ($json !== $row->distractorjson) {
+                    $DB->set_field($table, 'distractorjson', $json, ['id' => $row->id]);
+                }
+            }
+        }
     }
 
     /**

@@ -44,7 +44,7 @@ final class review_manager_test extends \advanced_testcase {
         global $DB;
         $this->resetAfterTest();
         $this->create_bank();
-        $author = $this->getDataGenerator()->create_user();
+        $author = $this->getDataGenerator()->create_and_enrol($this->course, 'editingteacher');
         $this->setUser($author);
         $q = $this->create_mc(['status' => question_version_status::QUESTION_STATUS_DRAFT]);
         $this->setAdminUser();
@@ -69,6 +69,15 @@ final class review_manager_test extends \advanced_testcase {
                 $this->assertEquals($author->id, $e->relateduserid);
             }
         }
+
+        // Somebody who has left the course is not told any more.
+        $enrol = enrol_get_plugin('manual');
+        $instance = $DB->get_record('enrol', ['courseid' => $this->course->id, 'enrol' => 'manual']);
+        $enrol->update_user_enrol($instance, $author->id, ENROL_USER_SUSPENDED);
+        review_manager::approve((int)$q->id, 'Fine');
+        $enrol->unenrol_user($instance, $author->id);
+        review_manager::return_to_author((int)$q->id, 'Fix the units');
+        $this->assertCount(2, $messages->get_messages());
 
         $this->expectException(\moodle_exception::class);
         review_manager::return_to_author((int)$q->id, '  ');

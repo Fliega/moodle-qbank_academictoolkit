@@ -1,5 +1,43 @@
 # Changelog
 
+## 1.0.3-beta
+
+- Security: what learners typed in short answer and numerical questions was stored with the statistics of the question, and got
+  into backups without user data. Only answers of the question keep their own figure now, all other responses are counted
+  together without their text. The update cleans the stored figures, and a restore cleans those of older backups. Backups made
+  with earlier versions still contain the texts: keep them as carefully as backups with user data.
+- When learners typed the same answer in different ways, such as "frog" and "Frog", only one of them was counted for the
+  selection rates. All count now.
+- Selection rates no longer disappear when Moodle recalculates the statistics after a quiz. The task of Moodle stores all tries, and
+  the toolkit read only the last ones, as the quiz statistics report stores them. The rates cover the last try of everybody who has
+  answered. People without an answer are no longer part of the total, so some rates are higher than before.
+- Security: the CSV file of the coverage listed all classified questions, also for people who may not see them in the question
+  bank, such as non-editing teachers. They get the matrix without the list, and people who may see only their own questions
+  get those. The page for several selected questions and the preview of an import name only questions that the person may see.
+- Messages about worn-out questions and review decisions go only to authors who can still open the course and the toolkit of
+  the bank. People who had left the course got them, with the names of questions.
+- When a course or a category is moved, its question banks follow the policy of the new category at once. The old thresholds
+  and locks stayed until the caches were purged.
+- The coverage matrix, the readiness figures and the checks count only the questions of the bank list. The gaps of a Cloze
+  question were counted as questions of their own, so a bank with Cloze questions looked larger and less covered.
+- A new Cloze question that is started from a cell of the matrix gets the outcome and Bloom level of the cell. Its first gap
+  took them before.
+- Descriptions of learning outcomes keep texts such as "p<0.05". The first "<" cut the whole list after it when the settings
+  were saved. Outcomes that were lost have to be entered again.
+- Settings and blueprints of banks in deleted courses are removed by the task "semester hygiene". They stayed in the database.
+- The preview of an import looks for duplicates much faster in large banks: 200 questions against a bank of 2,000 take less
+  than a second instead of eight. Texts with a "<" are compared in full.
+- The rules of a blueprint stay on the page when the session has ended, the connection is lost, or the server refuses the
+  blueprint, for example because a rule asks for too many questions. They were lost, and an empty form appeared. A double click no longer creates a blueprint twice.
+- When the sending of a blueprint was stopped, the next click says that no answer has arrived, and another click sends it
+  again. The buttons did nothing before.
+- The figures of answers with a "<", such as "n<30", are complete in the X-Ray and the inspector. Figures from finished
+  quizzes are shown when it is certain to which answer they belong.
+- The update queues a check of all questions, because duplicates with a "<" were missed. It runs with the next cron, about
+  three seconds for 2,000 questions.
+- The overview, the exam assembler and the Variant Studio no longer scroll sideways on phones, and text on coloured buttons is
+  readable in dark mode.
+
 ## 1.0.2-beta
 
 - The preview of a GIFT import works again. It ended with an error for every file.

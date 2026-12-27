@@ -17,7 +17,6 @@
 namespace qbank_academictoolkit\external;
 
 use qbank_academictoolkit\local\toolkit;
-use qbank_academictoolkit\manager\duplicate_detector;
 use qbank_academictoolkit\manager\entry_meta;
 use qbank_academictoolkit\manager\profile_manager;
 use qbank_academictoolkit\manager\psychometric_sync;
@@ -144,8 +143,11 @@ class question_helper {
         $current = (string)($meta->outcomecode ?? '');
         $outcomes = [];
         foreach (profile_manager::get_profile($context)->outcomes as $code => $description) {
-            $outcomes[] = ['code' => (string)$code, 'description' => format_string((string)$description, true, ['escape' => false]),
-                'selected' => (string)$code === $current];
+            $description = toolkit::keep_less_than(
+                (string)$description,
+                fn(string $text): string => format_string($text, true, ['escape' => false])
+            );
+            $outcomes[] = ['code' => (string)$code, 'description' => $description, 'selected' => (string)$code === $current];
         }
         if ($current !== '' && !in_array($current, array_column($outcomes, 'code'), true)) {
             // Codes imported or set before the bank list changed stay selectable.
@@ -177,16 +179,18 @@ class question_helper {
         $distractors = $stats && $stats->distractorjson ? (array)json_decode($stats->distractorjson, true) : [];
         $options = [];
         if ($distractors) {
-            foreach (array_values($data->options->answers ?? []) as $i => $answer) {
+            $figures = psychometric_sync::answer_figures($distractors, $data->options->answers ?? []);
+            foreach ($data->options->answers ?? [] as $id => $answer) {
                 $plain = html_to_text((string)$answer->answer, 0, false);
-                $pct = (float)($distractors[duplicate_detector::normalise($plain)]['pct'] ?? 0);
+                $pct = (float)$figures[$id]['pct'];
                 $correct = (float)$answer->fraction > 0;
                 $options[] = [
                     'label' => shorten_text($plain, 60),
+                    'haspct' => $figures[$id]['known'],
                     'pct' => $pct,
                     'width' => (int)round($pct),
                     'correct' => $correct,
-                    'dead' => !$correct && $pct == 0.0,
+                    'dead' => $figures[$id]['known'] && !$correct && $pct == 0.0,
                 ];
             }
         }
@@ -260,6 +264,7 @@ class question_helper {
             'discrimination' => new \core_external\external_value(PARAM_TEXT, 'Formatted discrimination index'),
             'options' => new \core_external\external_multiple_structure(new \core_external\external_single_structure([
                 'label' => new \core_external\external_value(PARAM_RAW, 'Answer, plain text'),
+                'haspct' => new \core_external\external_value(PARAM_BOOL, 'Selection rate known for this answer'),
                 'pct' => new \core_external\external_value(PARAM_FLOAT, 'Selection rate in percent'),
                 'width' => new \core_external\external_value(PARAM_INT, 'Bar width in percent'),
                 'correct' => new \core_external\external_value(PARAM_BOOL, 'Gives credit'),

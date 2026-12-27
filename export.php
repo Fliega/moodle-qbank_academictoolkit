@@ -60,18 +60,20 @@ if ($format === 'csv') {
             [$row['nobloom'], $row['rowtotal']]
         ));
     }
-    $csv->add_data([]);
-    $csv->add_data([get_string('questionname', 'question'), get_string('category', 'question'), 'ID number',
-        get_string('outcome', 'qbank_academictoolkit'), get_string('bloomlevel', 'qbank_academictoolkit'),
-        get_string('version'), get_string('status')]);
     $rs = coverage_manager::audit_recordset($context);
-    foreach ($rs as $row) {
-        $csv->add_data([toolkit::csv_safe(format_string($row->name, true, ['escape' => false])),
-            toolkit::csv_safe(format_string($row->category, true, ['escape' => false])),
-            toolkit::csv_safe((string)$row->idnumber), toolkit::csv_safe($row->outcomecode),
-            toolkit::bloom_name($row->bloomlevel === null ? null : (int)$row->bloomlevel), $row->version, $row->status]);
+    if ($rs) {
+        $csv->add_data([]);
+        $csv->add_data([get_string('questionname', 'question'), get_string('category', 'question'), 'ID number',
+            get_string('outcome', 'qbank_academictoolkit'), get_string('bloomlevel', 'qbank_academictoolkit'),
+            get_string('version'), get_string('status')]);
+        foreach ($rs as $row) {
+            $csv->add_data([toolkit::csv_safe(format_string($row->name, true, ['escape' => false])),
+                toolkit::csv_safe(format_string($row->category, true, ['escape' => false])),
+                toolkit::csv_safe((string)$row->idnumber), toolkit::csv_safe($row->outcomecode),
+                toolkit::bloom_name($row->bloomlevel === null ? null : (int)$row->bloomlevel), $row->version, $row->status]);
+        }
+        $rs->close();
     }
-    $rs->close();
     $csv->download_file();
     die();
 }

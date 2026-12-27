@@ -27,7 +27,7 @@
     height: 3rem;
     border-radius: var(--bs-border-radius-lg);
     background-color: var(--bs-primary);
-    color: var(--bs-white);
+    color: #fff;
 }
 
 .qbat-header-iconwrap .icon {
@@ -77,7 +77,7 @@
 
 .qbat-purpose {
     background-color: var(--bs-primary);
-    color: var(--bs-white);
+    color: #fff;
 }
 
 .badge.qbat-purpose-general {

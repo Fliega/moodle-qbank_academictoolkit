@@ -85,6 +85,30 @@ final class profile_manager_test extends \advanced_testcase {
         $this->assertArrayNotHasKey('unknown', $profile->thresholds);
     }
 
+    public function test_less_than_sign_in_outcomes(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $this->create_bank();
+        $text = "LO-1 | Explain p<0.05 & more\nLO-2 | Compare x<y\nLO-3 | <b>Describe</b>\nLO-4 | A <<b>img src=x>";
+        $page = new \moodle_page();
+        $page->set_context($this->bankcontext);
+        $page->set_url('/question/bank/academictoolkit/toolkit.php');
+        $GLOBALS['PAGE'] = $page;
+        form\bank_settings_form::mock_submit(['outcomes' => $text, 'purpose' => 'general', 'cmid' => $this->qbank->cmid]);
+        $form = new form\bank_settings_form(null, ['cmid' => $this->qbank->cmid]);
+        [$outcomes] = form\bank_settings_form::parse_outcomes($form->get_data()->outcomes);
+        profile_manager::save_bank_settings($this->bankcontext, 'general', [], $outcomes);
+        $expected = ['LO-1' => 'Explain p<0.05 & more', 'LO-2' => 'Compare x<y', 'LO-3' => 'Describe', 'LO-4' => 'A '];
+        $this->assertSame($expected, profile_manager::get_profile($this->bankcontext)->outcomes);
+
+        $question = $this->create_mc();
+        $report = \core_external\external_api::clean_returnvalue(
+            external\get_lint_report::execute_returns(),
+            external\get_lint_report::execute((int)$question->id)
+        );
+        $this->assertSame(array_values($expected), array_column($report['outcomes'], 'description'));
+    }
+
     public function test_locked_policy_wins(): void {
         $this->resetAfterTest();
         $this->setAdminUser();
@@ -124,6 +148,34 @@ final class profile_manager_test extends \advanced_testcase {
         $this->toolkit_generator()->create_policy(['name' => 'Department', 'cooldown_days' => 50, 'categoryid' => $child->id]);
         $this->assertSame('Department', policy_manager::policy_for_context($context)->name);
         $this->assertSame(50, profile_manager::get_profile($context)->thresholds['cooldown_days']);
+    }
+
+    /**
+     * A bank follows the policy of its category as soon as its course or the category is moved.
+     */
+    public function test_policy_after_a_move(): void {
+        global $CFG;
+        require_once($CFG->dirroot . '/course/lib.php');
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $this->create_bank();
+        $faculty = $this->getDataGenerator()->create_category();
+        $department = $this->getDataGenerator()->create_category();
+        $this->toolkit_generator()->create_policy(['name' => 'Faculty', 'cooldown_days' => 100, 'categoryid' => $faculty->id]);
+        $name = fn() => profile_manager::get_profile(\context_module::instance($this->qbank->cmid))->policyname;
+        $this->assertNull($name());
+
+        move_courses([$this->course->id], $faculty->id);
+        $this->assertSame('Faculty', $name());
+        update_course((object)['id' => $this->course->id, 'category' => $department->id]);
+        $this->assertNull($name());
+        $department->change_parent($faculty->id);
+        $this->assertSame('Faculty', $name());
+
+        // Other changes of a course do not cost the cache.
+        $cache = \cache::make('qbank_academictoolkit', 'profiles');
+        update_course((object)['id' => $this->course->id, 'fullname' => 'New name']);
+        $this->assertNotFalse($cache->get($this->bankcontext->id));
     }
 
     public function test_policy_crud(): void {

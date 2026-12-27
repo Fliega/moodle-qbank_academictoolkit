@@ -41,6 +41,7 @@ let drawer = null;
 let current = null;
 let opener = null;
 let activeTab = 'audit';
+let deciding = false;
 
 /**
  * Create the drawer element once.
@@ -168,6 +169,7 @@ const openFor = async(questionid) => {
         await showReport(await getLintReport(questionid));
         drawer.focus();
     } catch (error) {
+        closeDrawer();
         Notification.exception(error);
     } finally {
         pending.resolve();
@@ -208,7 +210,7 @@ const move = (step) => {
  * @param {String} decision approve or return
  */
 const decide = async(decision) => {
-    if (!current?.canapprove) {
+    if (!current?.canapprove || deciding) {
         return;
     }
     const comment = drawer.querySelector('[data-region="qbat-comment"]')?.value.trim() ?? '';
@@ -220,6 +222,7 @@ const decide = async(decision) => {
         return;
     }
     const pending = new Pending('qbank_academictoolkit/inspector:decide');
+    deciding = true;
     try {
         const report = await reviewItem(current.questionid, decision, comment);
         await showReport(report);
@@ -228,6 +231,7 @@ const decide = async(decision) => {
     } catch (error) {
         Notification.exception(error);
     } finally {
+        deciding = false;
         pending.resolve();
     }
 };

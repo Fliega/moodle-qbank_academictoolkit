@@ -296,7 +296,10 @@ class profile_manager {
         foreach ($outcomes as $code => $description) {
             $code = toolkit::clean_outcome_code((string)$code);
             if ($code !== '') {
-                $cleanoutcomes[$code] = clean_param((string)$description, PARAM_TEXT);
+                $cleanoutcomes[$code] = toolkit::keep_less_than(
+                    (string)$description,
+                    fn(string $text): string => clean_param($text, PARAM_TEXT)
+                );
             }
         }
         $config = ['outcomes' => $cleanoutcomes];

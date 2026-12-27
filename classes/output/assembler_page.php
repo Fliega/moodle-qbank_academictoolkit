@@ -35,9 +35,10 @@ class assembler_page {
      * @param \context $context bank context
      * @param int $cmid
      * @param \moodle_url $url page URL
+     * @param array|null $draft name, blueprintid, quizcmid and rules that the server has refused
      * @return array
      */
-    public static function export(\context $context, int $cmid, \moodle_url $url): array {
+    public static function export(\context $context, int $cmid, \moodle_url $url, ?array $draft = null): array {
         global $DB, $PAGE, $COURSE;
         $profile = profile_manager::get_profile($context);
 
@@ -87,6 +88,7 @@ class assembler_page {
             'categories' => $categories,
             'outcomes' => $outcomes,
             'blooms' => array_map(fn($l) => ['level' => $l, 'name' => toolkit::bloom_name($l)], toolkit::BLOOM_LEVELS),
+            'draft' => $draft,
         ];
         $PAGE->requires->js_call_amd('qbank_academictoolkit/blueprint_builder', 'init', ['#qbat-assembler']);
 

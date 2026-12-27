@@ -118,6 +118,7 @@ $string['discshort'] = 'D';
 $string['disctitle'] = 'Discrimination index {$a}';
 $string['distractoranalysis'] = 'Distractor analysis';
 $string['draft'] = 'Draft';
+$string['duplicatehidden'] = 'A question that you may not see';
 $string['erroralttext'] = 'Enter an alternative text of at most 250 characters.';
 $string['errorblockedbylint'] = 'This question has pre-flight errors. Fix them before it can be set to ready.';
 $string['errorbloomlevel'] = 'Unknown Bloom level.';

@@ -84,6 +84,16 @@ Cases marked (automatic) are also covered by a unit or browser test.
 - [ ] TP-36 Enter the outcomes "LO-1 | Explain p<0.05" and "LO-2 | Describe" in the settings and save twice. Both lines are
   complete in the settings, the matrix and the inspector. (automatic)
 
+- [ ] TP-37 Classify five questions and download the coverage as CSV: as `qb_author` with the list of questions under the matrix, as
+  `qb_reviewer` with the matrix only. After `qb_reviewer` gets the right to view own questions, the list holds only those.
+  (automatic)
+- [ ] TP-38 As `qb_reviewer`, open `bulk.php?cmid=...&action=retire&selected=` with the ids of questions of others. Refused, no name is
+  shown.
+- [ ] TP-39 Remove the author of a question over the exposure limit from the course and run "semester hygiene", then approve and return
+  a draft of this person. No message is sent. While the person is enrolled as teacher, each of the three sends one. (automatic)
+- [ ] TP-55 Assign a policy to a category and open the settings of a bank in another category. Move the course into the category,
+  then the category of the course: the thresholds are those of the policy each time, without purging caches. (automatic)
+
 ## Failures
 
 - [ ] TP-40 Name a blueprint, end the session in a second tab, then change a rule. A message appears, name and rules stay.
@@ -110,6 +120,11 @@ Cases marked (automatic) are also covered by a unit or browser test.
 - [ ] TP-52 Delete questions of the bank. Their figures and reviews are gone after the next run of "semester hygiene".
 - [ ] TP-53 Delete a course with a bank and run "semester hygiene". The purpose and blueprints of the bank are gone, those of
   other banks stay. (automatic)
+
+- [ ] TP-54 Let learners answer a short answer question with their own name, others with "frog" and "Frog", and recalculate the
+  statistics. After the task "sync psychometrics" the name is not in the table `qbank_academictoolkit_psychometrics` and not in
+  a backup without user data. The X-Ray shows one share for "frog", with both ways of writing. The same holds after the update
+  from 1.0.2-beta and after restoring a backup of 1.0.2-beta. (automatic)
 
 ## Real test
 

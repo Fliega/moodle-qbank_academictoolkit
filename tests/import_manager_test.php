@@ -43,6 +43,20 @@ final class import_manager_test extends \advanced_testcase {
     }
 
     /**
+     * People who may add questions but not see those of others are told of a similar question, not of its name.
+     */
+    public function test_similar_question_of_others(): void {
+        $this->create_mc(['name' => 'Secret name', 'questiontext' => ['text' => 'Why is the sky blue?', 'format' => FORMAT_HTML]]);
+        $path = make_request_directory() . '/import';
+        file_put_contents($path, '::New:: Why is the sky blue? {T}');
+        $preview = fn() => import_manager::preview($path, 'gift', $this->bankcontext)[0]['duplicates'][0];
+        $this->assertSame('Secret name', $preview()['name']);
+        $this->setUser($this->getDataGenerator()->create_and_enrol($this->course, 'teacher'));
+        $this->assertSame(get_string('duplicatehidden', 'qbank_academictoolkit'), $preview()['name']);
+        $this->assertEquals(100, $preview()['similarity']);
+    }
+
+    /**
      * Files of both formats, each with the two questions "Salt & water" and "Second".
      *
      * @return array

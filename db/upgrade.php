@@ -56,5 +56,11 @@ function xmldb_qbank_academictoolkit_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026122700, 'qbank', 'academictoolkit');
     }
 
+    if ($oldversion < 2026122701) {
+        // What learners typed was stored with the figures of the answers, and got into backups without user data.
+        \qbank_academictoolkit\manager\psychometric_sync::forget_typed_responses();
+        upgrade_plugin_savepoint(true, 2026122701, 'qbank', 'academictoolkit');
+    }
+
     return true;
 }

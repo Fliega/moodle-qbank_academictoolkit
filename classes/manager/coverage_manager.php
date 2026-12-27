@@ -269,11 +269,22 @@ class coverage_manager {
     /**
      * Rows for the accreditation audit: every mapped question with its outcome and level.
      *
+     * As in the question bank, only questions that the current user may see: all, or their own.
+     *
      * @param \context $bankcontext
-     * @return \moodle_recordset
+     * @return \moodle_recordset|null null when the user may not see any question
      */
-    public static function audit_recordset(\context $bankcontext): \moodle_recordset {
-        global $DB;
+    public static function audit_recordset(\context $bankcontext): ?\moodle_recordset {
+        global $DB, $USER;
+        $params = ['contextid' => $bankcontext->id, 'hidden' => 'hidden'];
+        $own = '';
+        if (!has_capability('moodle/question:viewall', $bankcontext)) {
+            if (!has_capability('moodle/question:viewmine', $bankcontext)) {
+                return null;
+            }
+            $own = 'AND q.createdby = :userid';
+            $params['userid'] = $USER->id;
+        }
         $sql = "SELECT q.id, q.name, qbe.idnumber, qv.version, qv.status, m.outcomecode, m.bloomlevel, qc.name AS category
                   FROM {question_bank_entries} qbe
                   JOIN {question_categories} qc ON qc.id = qbe.questioncategoryid
@@ -282,8 +293,9 @@ class coverage_manager {
                   JOIN {qbank_academictoolkit_entry_meta} m ON m.questionbankentryid = qbe.id
                  WHERE qc.contextid = :contextid AND m.outcomecode IS NOT NULL AND qv.status <> :hidden
                    AND qv.version = (SELECT MAX(v.version) FROM {question_versions} v WHERE v.questionbankentryid = qbe.id)
+                       $own
               ORDER BY m.outcomecode, m.bloomlevel, q.name";
-        return $DB->get_recordset_sql($sql, ['contextid' => $bankcontext->id, 'hidden' => 'hidden']);
+        return $DB->get_recordset_sql($sql, $params);
     }
 
     /**

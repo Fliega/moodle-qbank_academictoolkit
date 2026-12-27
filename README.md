@@ -106,7 +106,7 @@ All images are mockups of a Moodle 5 site with sample data, not screen captures.
 
 | What | How much, version 1.0.3-beta |
 | --- | --- |
-| Unit tests | 93 tests with 590 checks, on Moodle 5.3 with PostgreSQL and MariaDB |
+| Unit tests | 99 tests with 621 checks, on Moodle 5.3 with PostgreSQL and MariaDB |
 | Browser tests | 13 scenarios with 171 steps in Chrome on Moodle 5.3 |
 | Data | a shared bank with 2,000 questions, an import of 200 questions, a quiz with 60 attempts, backup and restore |
 | Roles | author, reviewer, learner, administrator and a teacher of another course, also with ids of other banks and a wrong session key |
@@ -193,7 +193,7 @@ Errors are returned as standard Moodle exceptions.
 The plugin stores who reviewed a question with the comment, which reviewer is assigned to a draft, and who last changed
 a bank profile, blueprint or policy. The Privacy API exports this data and deletes it on request: reviews are removed,
 other references are anonymised. The preference to expand all rows is exported as a user preference. Item statistics are
-aggregated and contain no personal data.
+aggregated: responses that are no answer of the question are counted without their text.
 
 ## Backup and restore
 

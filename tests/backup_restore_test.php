@@ -174,6 +174,12 @@ final class backup_restore_test extends \advanced_testcase {
         $q = $this->create_mc(['status' => 'draft']);
         review_manager::approve((int)$q->id, 'Passt');
         $before = $DB->count_records('qbank_academictoolkit_review');
+        // Figures as earlier versions stored them. "Uno" is an answer of the second version only.
+        $answers = array_map(fn($text) => ['text' => $text, 'format' => FORMAT_HTML], ['Uno', 'Two', 'Three', 'Four']);
+        $this->question_generator()->update_question($q, null, ['answer' => $answers]);
+        $entry = fn(string $label, int $count): array => ['label' => $label, 'count' => $count, 'pct' => $count];
+        $this->toolkit_generator()->set_psychometrics((int)$q->id, ['distractorjson' => json_encode([
+            'one' => $entry('One', 30), 'uno' => $entry('Uno', 20), 'ann tag' => $entry('Ann Tag', 50)])]);
 
         $newbank = $this->restored_bank($this->backup_and_restore(false));
         $this->assertSame($before, $DB->count_records('qbank_academictoolkit_review'));
@@ -181,5 +187,11 @@ final class backup_restore_test extends \advanced_testcase {
                                                      JOIN {question_bank_entries} qbe ON qbe.id = m.questionbankentryid
                                                      JOIN {question_categories} qc ON qc.id = qbe.questioncategoryid
                                                     WHERE qc.contextid = ?", [$newbank->id]));
+        $json = $DB->get_field_sql("SELECT p.distractorjson FROM {qbank_academictoolkit_psychometrics} p
+                                      JOIN {question_bank_entries} qbe ON qbe.id = p.questionbankentryid
+                                      JOIN {question_categories} qc ON qc.id = qbe.questioncategoryid
+                                     WHERE qc.contextid = ?", [$newbank->id]);
+        $this->assertEquals(['one' => ['count' => 30, 'pct' => 30], 'uno' => ['count' => 20, 'pct' => 20],
+            manager\psychometric_sync::OTHER => ['count' => 50, 'pct' => 50]], json_decode($json, true));
     }
 }

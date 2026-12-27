@@ -69,6 +69,9 @@ $questions = $DB->get_records_sql("SELECT q.id, q.name, q.createdby, qv.question
 if (!$questions) {
     redirect($returnurl, get_string('nothingselected', 'qbank_academictoolkit'), null, \core\output\notification::NOTIFY_WARNING);
 }
+foreach ($questions as $question) {
+    question_require_capability_on($question, 'view');
+}
 $entryids = array_map(fn($q) => (int)$q->questionbankentryid, $questions);
 
 if (optional_param('confirm', 0, PARAM_BOOL) && confirm_sesskey()) {

@@ -110,6 +110,35 @@ final class coverage_manager_test extends \advanced_testcase {
         $this->assertSame([1], array_column($courses, 'total'));
     }
 
+    /**
+     * The list of questions in the export follows the rights of the question bank. Assistants see the matrix only.
+     */
+    public function test_audit_list_follows_question_rights(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $this->create_bank();
+        $teacher = $this->getDataGenerator()->create_and_enrol($this->course, 'editingteacher');
+        $assistant = $this->getDataGenerator()->create_and_enrol($this->course, 'teacher');
+        foreach (['Of the assistant' => $assistant, 'Of the teacher' => $teacher] as $name => $author) {
+            $q = $this->create_mc(['name' => $name]);
+            $DB->set_field('question', 'createdby', $author->id, ['id' => $q->id]);
+            $this->toolkit_generator()->set_entry_meta((int)$q->id, ['outcomecode' => 'LO-1']);
+        }
+        $names = function (\stdClass $user): ?array {
+            $this->setUser($user);
+            $rs = coverage_manager::audit_recordset($this->bankcontext);
+            return $rs ? array_column(iterator_to_array($rs), 'name') : null;
+        };
+        $this->assertSame(['Of the assistant', 'Of the teacher'], $names($teacher));
+        $this->assertNull($names($assistant));
+        $this->assertSame(2, coverage_manager::matrix($this->bankcontext)['total']);
+
+        $role = $DB->get_field('role', 'id', ['shortname' => 'teacher']);
+        assign_capability('moodle/question:viewmine', CAP_ALLOW, $role, $this->bankcontext, true);
+        $this->assertSame(['Of the assistant'], $names($assistant));
+    }
+
     public function test_bad_bloom_level(): void {
         $this->resetAfterTest();
         $this->create_bank();

@@ -20,6 +20,7 @@ use qbank_academictoolkit\event\hygiene_completed;
 use qbank_academictoolkit\local\toolkit;
 use qbank_academictoolkit\manager\entry_meta;
 use qbank_academictoolkit\manager\profile_manager;
+use qbank_academictoolkit\manager\review_manager;
 
 /**
  * Weekly exposure stamping, term tags and flagging of worn-out items.
@@ -183,14 +184,20 @@ class semester_hygiene_task extends \core\task\scheduled_task {
                 continue;
             }
             $name = format_string($row->name, true, ['escape' => false]);
-            $byauthor[(int)$row->createdby][] = $name . ': ' . implode('; ', $reasons);
+            $byauthor[(int)$row->createdby][$context->id][] = $name . ': ' . implode('; ', $reasons);
             $count++;
         }
         $rs->close();
 
-        foreach ($byauthor as $userid => $lines) {
+        foreach ($byauthor as $userid => $banks) {
             $user = \core_user::get_user($userid);
-            if (!$user || $user->deleted || $user->suspended) {
+            $lines = [];
+            foreach ($banks as $contextid => $banklines) {
+                if (review_manager::can_be_told($user, \context::instance_by_id($contextid))) {
+                    $lines = array_merge($lines, $banklines);
+                }
+            }
+            if (!$lines) {
                 continue;
             }
             $message = new \core\message\message();

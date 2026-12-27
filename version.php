@@ -26,7 +26,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'qbank_academictoolkit';
-$plugin->version   = 2026122700;
+$plugin->version   = 2026122701;
 $plugin->requires  = 2025041400;
 $plugin->supported = [500, 503];
 $plugin->maturity  = MATURITY_BETA;

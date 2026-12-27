@@ -43,6 +43,14 @@ $observers = [
         'callback' => '\qbank_academictoolkit\observer\question_observer::module_deleted',
     ],
     [
+        'eventname' => '\core\event\course_updated',
+        'callback' => '\qbank_academictoolkit\observer\category_observer::course_updated',
+    ],
+    [
+        'eventname' => '\core\event\course_category_updated',
+        'callback' => '\qbank_academictoolkit\observer\category_observer::category_updated',
+    ],
+    [
         'eventname' => '\mod_quiz\event\attempt_submitted',
         'callback' => '\qbank_academictoolkit\observer\quiz_observer::attempt_submitted',
     ],

@@ -2,6 +2,19 @@
 
 ## 1.0.3-beta
 
+- Security: what learners typed in short answer and numerical questions was stored with the statistics of the question, and got
+  into backups without user data. Only answers of the question keep their own figure now, all other responses are counted
+  together without their text. The update cleans the stored figures, and a restore cleans those of older backups. Backups made
+  with earlier versions still contain the texts: keep them as carefully as backups with user data.
+- When learners typed the same answer in different ways, such as "frog" and "Frog", only one of them was counted for the
+  selection rates. All count now.
+- Security: the CSV file of the coverage listed all classified questions, also for people who may not see them in the question
+  bank, such as non-editing teachers. They get the matrix without the list, and people who may see only their own questions
+  get those. The page for several selected questions and the preview of an import name only questions that the person may see.
+- Messages about worn-out questions and review decisions go only to authors who can still open the course and the toolkit of
+  the bank. People who had left the course got them, with the names of questions.
+- When a course or a category is moved, its question banks follow the policy of the new category at once. The old thresholds
+  and locks stayed until the caches were purged.
 - The coverage matrix, the readiness figures and the checks count only the questions of the bank list. The gaps of a Cloze
   question were counted as questions of their own, so a bank with Cloze questions looked larger and less covered.
 - A new Cloze question that is started from a cell of the matrix gets the outcome and Bloom level of the cell. Its first gap

@@ -150,6 +150,34 @@ final class profile_manager_test extends \advanced_testcase {
         $this->assertSame(50, profile_manager::get_profile($context)->thresholds['cooldown_days']);
     }
 
+    /**
+     * A bank follows the policy of its category as soon as its course or the category is moved.
+     */
+    public function test_policy_after_a_move(): void {
+        global $CFG;
+        require_once($CFG->dirroot . '/course/lib.php');
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $this->create_bank();
+        $faculty = $this->getDataGenerator()->create_category();
+        $department = $this->getDataGenerator()->create_category();
+        $this->toolkit_generator()->create_policy(['name' => 'Faculty', 'cooldown_days' => 100, 'categoryid' => $faculty->id]);
+        $name = fn() => profile_manager::get_profile(\context_module::instance($this->qbank->cmid))->policyname;
+        $this->assertNull($name());
+
+        move_courses([$this->course->id], $faculty->id);
+        $this->assertSame('Faculty', $name());
+        update_course((object)['id' => $this->course->id, 'category' => $department->id]);
+        $this->assertNull($name());
+        $department->change_parent($faculty->id);
+        $this->assertSame('Faculty', $name());
+
+        // Other changes of a course do not cost the cache.
+        $cache = \cache::make('qbank_academictoolkit', 'profiles');
+        update_course((object)['id' => $this->course->id, 'fullname' => 'New name']);
+        $this->assertNotFalse($cache->get($this->bankcontext->id));
+    }
+
     public function test_policy_crud(): void {
         $this->resetAfterTest();
         $this->setAdminUser();

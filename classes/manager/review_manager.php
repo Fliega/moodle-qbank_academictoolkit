@@ -134,6 +134,20 @@ class review_manager {
     }
 
     /**
+     * Whether somebody may still be told about questions of a bank: they can enter its course and see the toolkit there.
+     *
+     * @param \stdClass|false $user
+     * @param \context $bankcontext
+     * @return bool
+     */
+    public static function can_be_told($user, \context $bankcontext): bool {
+        $coursecontext = $bankcontext->get_course_context(false);
+        return $user && !$user->deleted && !$user->suspended && $coursecontext
+            && has_capability('qbank/academictoolkit:view', $bankcontext, $user)
+            && can_access_course(get_course($coursecontext->instanceid), $user, '', true);
+    }
+
+    /**
      * Tell the author about the decision, unless they made it themselves.
      *
      * @param \stdClass $question
@@ -147,7 +161,7 @@ class review_manager {
             return;
         }
         $author = \core_user::get_user($authorid);
-        if (!$author || $author->deleted || $author->suspended) {
+        if (!self::can_be_told($author, \context::instance_by_id((int)$question->contextid))) {
             return;
         }
         $name = format_string($question->name, true, ['escape' => false]);

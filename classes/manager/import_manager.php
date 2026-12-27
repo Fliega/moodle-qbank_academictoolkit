@@ -119,10 +119,23 @@ class import_manager {
                 'qtype' => $q->qtype,
                 'status' => $status,
                 'issues' => array_map(fn($i) => linter_engine::message($i), $issues),
-                'duplicates' => array_slice($duplicates[$key], 0, 3),
+                'duplicates' => array_map(self::visible_duplicate(...), array_slice($duplicates[$key], 0, 3)),
             ];
         }
         return $items;
+    }
+
+    /**
+     * A similar question of the bank, without its name when the current user may not see the question.
+     *
+     * @param array $duplicate
+     * @return array
+     */
+    protected static function visible_duplicate(array $duplicate): array {
+        if (!question_has_capability_on($duplicate['questionid'], 'view')) {
+            $duplicate['name'] = get_string('duplicatehidden', toolkit::COMPONENT);
+        }
+        return $duplicate;
     }
 
     /**

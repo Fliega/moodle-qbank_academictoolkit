@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1
+
+Released on 2026-12-30.
+
+- The hourly task that reads the question statistics of Moodle stopped with the error `Class "question_attempt" not found` when no
+  other task had loaded the question library before it. Difficulty, discrimination and selection rates were then not updated. The
+  task loads the library itself now. Figures that were missed are read at its next run.
+
 ## 1.1.0
 
 Released on 2026-12-27. First stable version. The code is the same as in 1.0.3-beta.

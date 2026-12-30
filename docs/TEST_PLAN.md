@@ -133,6 +133,10 @@ Cases marked (automatic) are also covered by a unit or browser test.
 - [ ] TP-57 Repeat TP-56 with "Interactive with multiple tries", with learners who need a second try. After the task of Moodle the rates
   of this quiz are missing. They come back after somebody opens the report with "last try" and "sync psychometrics" has run.
   (automatic)
+- [ ] TP-58 Run every task of the toolkit in a process of its own, as cron does, after the statistics of "Midterm" were calculated:
+  `php admin/cli/scheduled_task.php --execute='\qbank_academictoolkit\task\sync_psychometrics_task'`, the same with
+  `semester_hygiene_task`, and `php admin/cli/adhoc_task.php --execute` for the queued ones. Each ends with "task complete", and the first
+  one names 8 entries. Version 1.1.0 stopped with "Class question_attempt not found". (loading of the library: automatic)
 
 ## Real test
 

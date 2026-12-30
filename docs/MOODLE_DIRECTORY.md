@@ -66,7 +66,7 @@ If you uninstall the plugin, your questions, quizzes and tags remain.
 
 ### How it was tested
 
-Version 1.1.0 was checked with 104 unit tests, 13 browser scenarios in Chrome and Firefox, a bank with 2,000 questions and an import of 200 questions. Safari, screen readers and larger banks were not part of these tests.
+Version 1.1.1 was checked with 106 unit tests and 13 browser scenarios in Chrome and Firefox. A bank with 2,000 questions and an import of 200 questions were tried with version 1.0.3. Safari, screen readers and larger banks were not part of these tests.
 
 ## Tags
 

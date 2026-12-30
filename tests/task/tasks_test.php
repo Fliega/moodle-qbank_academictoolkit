@@ -150,6 +150,7 @@ final class tasks_test extends \advanced_testcase {
      * @param array $stored rows as [which tries, class of the answer, response, try, count]
      * @param array|null $expected percentage of "One" and "Two"
      */
+    #[\PHPUnit\Framework\Attributes\DataProvider('stored_tries_provider')]
     public function test_stored_tries(array $stored, ?array $expected): void {
         global $DB;
         $q = $this->create_mc();

@@ -6,7 +6,7 @@ Academic Toolkit: question bank quality and exam blueprints
 
 ## Short summary
 
-Question bank plugin for Moodle 5.0 to 5.3: check questions for errors, see difficulty and discrimination, map learning outcomes and Bloom levels, review drafts and assemble a quiz from an exam blueprint.
+Question bank plugin for Moodle 5.0 to 5.3: check questions for errors, see difficulty and discrimination, map learning outcomes and Bloom levels, review drafts and build a quiz from an exam blueprint.
 
 ## Description
 
@@ -58,18 +58,26 @@ If you uninstall the plugin, your questions, quizzes and tags remain.
 
 ### Before you decide
 
-- This is a beta release, and it needs Moodle 5.0 or later.
+- Moodle 5.0 or later is required.
 - Statistics are only as recent as the last calculation in the quiz statistics report. With few attempts they say little.
 - The checks follow fixed rules. They cannot judge whether a question is correct or fair.
 - Alternative text can be added directly only while the latest version of a question has no attempts.
 - For calculated questions, the wildcards of Moodle are the better choice than variants.
 
+### How it was tested
+
+Version 1.1.1 was checked with 106 unit tests and 13 browser scenarios in Chrome and Firefox. A bank with 2,000 questions and an import of 200 questions were tried with version 1.0.3. Safari, screen readers and larger banks were not part of these tests.
+
 ## Tags
 
 question bank, item analysis, exam blueprint, learning outcomes, Bloom taxonomy, question review, quiz statistics, assessment
 
+## Privacy field
+
+The plugin stores who reviewed a question and with which comment, who is assigned as reviewer, and who last changed a bank, blueprint or preset. Question statistics are totals without names. No data is stored about students, no outside service is contacted and AI is not used. The Privacy API supports export and deletion: review entries are removed and other references lose the user.
+
 ## Links
 
-- Source code: https://github.com/Fliega/moodle-qbank_academictoolkit
+- Source code: https://fliega.github.io/#plugin=moodle-qbank_academictoolkit
 - Documentation: https://github.com/Fliega/moodle-qbank_academictoolkit#readme
 - Issue tracker: https://github.com/Fliega/moodle-qbank_academictoolkit/issues

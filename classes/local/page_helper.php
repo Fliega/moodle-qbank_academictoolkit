@@ -16,6 +16,11 @@
 
 namespace qbank_academictoolkit\local;
 
+defined('MOODLE_INTERNAL') || die();
+
+global $CFG;
+require_once($CFG->libdir . '/questionlib.php');
+
 /**
  * Common setup of the toolkit pages inside a question bank.
  *

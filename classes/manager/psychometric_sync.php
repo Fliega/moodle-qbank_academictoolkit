@@ -18,6 +18,11 @@ namespace qbank_academictoolkit\manager;
 
 use qbank_academictoolkit\local\toolkit;
 
+defined('MOODLE_INTERNAL') || die();
+
+global $CFG;
+require_once($CFG->libdir . '/questionlib.php');
+
 /**
  * Aggregates core quiz statistics into one record per question bank entry.
  *

@@ -97,20 +97,21 @@ All images are mockups of a Moodle 5 site with sample data, not screen captures.
 | Moodle | 5.0 to 5.3 LTS |
 | PHP | 8.2 or later, as required by the Moodle release |
 | Databases | PostgreSQL and MariaDB (tested) |
-| Release | 1.1.0 |
+| Release | 1.1.1 |
 | Dependencies | No additional plugins. Uses the question bank activity (`mod_qbank`) and the quiz statistics report (`quiz_statistics`) of Moodle. |
 
 ## Quality
 
-| What | How much, version 1.1.0 |
+| What | How much, version 1.1.1 |
 | --- | --- |
-| Unit tests | 104 tests with 631 checks, on Moodle 5.3 with PostgreSQL and MariaDB |
+| Unit tests | 106 tests with 633 checks, on Moodle 5.0 with PostgreSQL and on Moodle 5.3 with PostgreSQL and MariaDB |
 | Browser tests | 13 scenarios with 171 steps in Chrome and in Firefox on Moodle 5.3 |
 | Data | a shared bank with 2,000 questions, an import of 200 questions, a quiz with 60 attempts, backup and restore |
 | Roles | author, reviewer, learner, administrator and a teacher of another course, also with ids of other banks and a wrong session key |
 | Layout | overview, assembler, coverage and variants in four widths, light and dark |
 
-The code is the same as in version 1.0.3-beta, from which the figures of the trials come.
+The trials with data, roles and layout were done with version 1.0.3-beta. Version 1.1.1 changes only how the statistics task loads its
+library: it was tried on a site updated from 1.1.0, with each task run on its own.
 Not tested: Safari, screen readers and banks with more than 2,000 questions. The figures do not replace a trial on your own site. The
 [test plan](https://github.com/Fliega/moodle-qbank_academictoolkit/blob/main/docs/TEST_PLAN.md) describes the cases, the test data and the
 measured figures.

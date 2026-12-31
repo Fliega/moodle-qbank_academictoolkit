@@ -10,49 +10,22 @@ Question bank plugin for Moodle 5.0 to 5.3: check questions for errors, see diff
 
 ## Description
 
-The exam is in three weeks and the shared question bank has 2,000 entries. Five colleagues have written them over the years, two of them have left. Which ones were in the last exam? Which ones did everybody get right? Moodle knows some of this, but not in the place where you choose your questions.
+`Question bank plugin` `question/bank/academictoolkit`
 
-Academic Toolkit puts it there. It adds columns and a few pages to the question bank, for teachers who write exams together and for the people who coordinate them. Students do not see any of it.
+Which questions were in the last exam, and which ones did everybody get right? Academic Toolkit shows it where you choose your questions: in the Moodle question bank. No other plugin is needed.
 
-**Twenty questions for the exam**
+**Highlights**
 
-You write down what the exam should contain, as rules. The first one says: learning outcome 2, Bloom level "Apply", five questions, 2 marks each.
+- **Check while saving**: missing picture descriptions, answers that give themselves away, unclear links
+- **How hard, how good**: how many solved a question and whether strong students did better
+- **Every answer**: how often each option was chosen, and which one nobody takes
+- **Recently used**: questions from the last exams are left out for as long as you say
+- **Exam rules**: "five questions on outcome 2, level Apply": see at once if there are enough, then fill the quiz
+- **Gaps**: a grid of learning outcomes and Bloom levels
+- **Review by colleagues**: approve a draft or return it with a comment
+- **Three purposes**: general, exam or accreditation, so that a small bank stays simple
 
-Next to the rule you see how many questions fit. It says 3. There are eight on this topic, but five were in an exam that closed 40 days ago, and the toolkit leaves out everything from the last 180 days. Now you know today, not on the evening before, that two questions are missing. You write them, or you shorten the 180 days for this bank.
-
-When all rules are satisfied, one click puts the questions into the quiz.
-
-**While you write a new question**
-
-On saving, the toolkit looks for the small things one no longer sees. The picture has no description. The right answer is twice as long as the wrong ones. The feedback for a wrong answer gives the right one away. An answer contains "always" or "never". It does not know if your question is correct or fair. For that you can send a draft to a colleague, who approves it or returns it with a comment.
-
-If you need the same question with ten different values, fill a table, and you get ten ordinary questions.
-
-**After the exam**
-
-Open the quiz statistics report of Moodle and calculate the statistics. Within an hour or so the figures are in the question bank: how many people solved each question, and whether strong students did better on it than weak ones. Questions that were too easy, too hard or did not separate are collected in a list. You also see how often each wrong answer was chosen. One that nobody ever takes can go.
-
-With 12 participants these figures mean little. Wait for more attempts before you throw a question away.
-
-**Isn't this too much for our weekly quizzes?**
-
-For those, leave the bank on the purpose "General". Then you get the checks, the list of quizzes that use a question, the review and the import with preview, and no more. The purpose "High-stakes exam" adds statistics and exam rules, "Accreditation and outcomes" adds the matrix of outcomes and Bloom levels. Each bank has its own purpose.
-
-Departments get one more page: for all courses of a category it shows how far the question banks are, and managers can send a reminder.
-
-**If you want to get rid of it again**
-
-Uninstall it. All questions, versions, tags and quizzes stay and work. Only what the toolkit has added is gone, such as reviews and Bloom levels. The toolkit does not change the tables of Moodle.
-
-**Shared banks, and what they need**
-
-It is made for the shared question banks that came with Moodle 5.0, so 4.5 is not possible. You need cron and the quiz statistics report, which are part of Moodle, and nothing else. After the installation a task checks all existing questions once. The limits, such as the 180 days, are under Site administration > Plugins > Question bank plugins > Academic Toolkit > Defaults. Then open a bank and choose its purpose above the list.
-
-I have tried it with a bank of 2,000 questions, not with larger ones, and not with Safari or a screen reader.
-
-**Names in the toolkit**
-
-It saves who reviewed a question and with which comment, and who last changed a bank or a set of rules. Results of students appear only as totals. A request for export or deletion is handled through the Privacy API of Moodle. There is no connection to an outside service.
+*Limits: Needs Moodle 5.0 or later. Difficulty figures say little with only a few attempts. Tried with up to 2,000 questions in a bank, not in Safari.*
 
 ## Pictures
 

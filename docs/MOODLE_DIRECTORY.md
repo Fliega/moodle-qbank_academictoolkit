@@ -10,7 +10,7 @@ Question bank plugin for Moodle 5.0 to 5.3: check questions for errors, see diff
 
 ## Description
 
-`Question bank plugin` `question/bank/academictoolkit`
+`Question bank plugin [question/bank/academictoolkit]`
 
 Which questions were in the last exam, and which ones did everybody get right? Academic Toolkit shows it where you choose your questions: in the Moodle question bank. No other plugin is needed.
 

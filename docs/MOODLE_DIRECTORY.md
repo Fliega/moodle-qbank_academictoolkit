@@ -1,4 +1,4 @@
-# Listing for the Moodle plugins directory
+# Listing for the Moodle Marketplace
 
 ## Name
 
@@ -10,63 +10,60 @@ Question bank plugin for Moodle 5.0 to 5.3: check questions for errors, see diff
 
 ## Description
 
-A shared question bank grows for years. Then an exam is due, and nobody can say which questions were used last term, which ones were too easy, and whether all learning outcomes are covered. Academic Toolkit adds this information to the question list and helps to build the exam from it.
+The exam is in three weeks and the shared question bank has 2,000 entries. Five colleagues have written them over the years, two of them have left. Which ones were in the last exam? Which ones did everybody get right? Moodle knows some of this, but not in the place where you choose your questions.
 
-### Checking single questions
+Academic Toolkit puts it there. It adds columns and a few pages to the question bank, for teachers who write exams together and for the people who coordinate them. Students do not see any of it.
 
-Every saved question goes through a set of checks. They find images without alternative text, tables without headers, missing or duplicate answers, a correct answer that is much longer than the others, words such as "always" and "never", and feedback that gives the answer away.
+**Twenty questions for the exam**
 
-New columns show the state of these checks, the quizzes that use a question, and its facility and discrimination from the quiz statistics report. Weak questions are collected for a second look. A question can be opened in place to see its answers and, after an analysed quiz, how often each option was chosen.
+You write down what the exam should contain, as rules. The first one says: learning outcome 2, Bloom level "Apply", five questions, 2 marks each.
 
-### Working as a team
+Next to the rule you see how many questions fit. It says 3. There are eight on this topic, but five were in an exam that closed 40 days ago, and the toolkit leaves out everything from the last 180 days. Now you know today, not on the evening before, that two questions are missing. You write them, or you shorten the 180 days for this bank.
 
-Drafts can be assigned to a reviewer, who approves them or sends them back with a comment. Imports from GIFT and Moodle XML are checked before anything is saved, and questions that closely resemble existing ones are marked.
+When all rules are satisfied, one click puts the questions into the quiz.
 
-### Planning an exam
+**While you write a new question**
 
-- Assign learning outcomes and Bloom levels, one by one or in bulk
-- See gaps in a coverage matrix and export it as CSV or PDF
-- Write a blueprint with rules for category, outcome, level, number and marks
-- See at once how many questions match, then create the quiz
-- Leave out questions that were used recently, by default in the last 180 days
-- Make variants of a question from a table of values
+On saving, the toolkit looks for the small things one no longer sees. The picture has no description. The right answer is twice as long as the wrong ones. The feedback for a wrong answer gives the right one away. An answer contains "always" or "never". It does not know if your question is correct or fair. For that you can send a draft to a colleague, who approves it or returns it with a comment.
 
-### Choosing what a bank shows
+If you need the same question with ten different values, fill a table, and you get ten ordinary questions.
 
-A small bank for weekly quizzes does not need all of this. Each bank has a purpose: General, Accreditation and outcomes, High-stakes exam, or Full suite. The purpose decides which columns and pages appear. Administrators can define presets for course categories and lock them.
+**After the exam**
 
-### For departments
+Open the quiz statistics report of Moodle and calculate the statistics. Within an hour or so the figures are in the question bank: how many people solved each question, and whether strong students did better on it than weak ones. Questions that were too easy, too hard or did not separate are collected in a list. You also see how often each wrong answer was chosen. One that nobody ever takes can go.
 
-Managers get a dashboard for each course category. It shows exam readiness, outcome coverage and open reviews of the courses, and they can send a reminder to the course leads. Every week, authors are told about their questions that were used too often or hardly separate strong from weak students.
+With 12 participants these figures mean little. Wait for more attempts before you throw a question away.
 
-### Permissions
+**Isn't this too much for our weekly quizzes?**
 
-Non-editing teachers can view the columns, details and overview. Editing teachers and managers can change the purpose of a bank, approve drafts, write blueprints and create variants. The normal question and quiz rights of Moodle apply as well. Nothing is added for students.
+For those, leave the bank on the purpose "General". Then you get the checks, the list of quizzes that use a question, the review and the import with preview, and no more. The purpose "High-stakes exam" adds statistics and exam rules, "Accreditation and outcomes" adds the matrix of outcomes and Bloom levels. Each bank has its own purpose.
 
-### Privacy
+Departments get one more page: for all courses of a category it shows how far the question banks are, and managers can send a reminder.
 
-The plugin stores who reviewed a question and with which comment, who is assigned as reviewer, and who last changed a bank, blueprint or preset. Question statistics are totals without names. All data stays on your site: no outside service is contacted, and AI is not used. The Privacy API exports this data for GDPR requests. On deletion, review entries are removed and other references lose the user.
+**If you want to get rid of it again**
 
-### Setup
+Uninstall it. All questions, versions, tags and quizzes stay and work. Only what the toolkit has added is gone, such as reviews and Bloom levels. The toolkit does not change the tables of Moodle.
 
-1. Install the plugin and make sure that cron runs. A background task then checks the existing questions.
-2. Adjust the limits under Site administration > Plugins > Question bank plugins > Academic Toolkit > Defaults.
-3. Open a question bank and choose its purpose above the question list.
-4. After an exam, open the quiz statistics report and calculate the statistics. An hourly task reads the results.
+**Shared banks, and what they need**
 
-If you uninstall the plugin, your questions, quizzes and tags remain.
+It is made for the shared question banks that came with Moodle 5.0, so 4.5 is not possible. You need cron and the quiz statistics report, which are part of Moodle, and nothing else. After the installation a task checks all existing questions once. The limits, such as the 180 days, are under Site administration > Plugins > Question bank plugins > Academic Toolkit > Defaults. Then open a bank and choose its purpose above the list.
 
-### Before you decide
+I have tried it with a bank of 2,000 questions, not with larger ones, and not with Safari or a screen reader.
 
-- Moodle 5.0 or later is required.
-- Statistics are only as recent as the last calculation in the quiz statistics report. With few attempts they say little.
-- The checks follow fixed rules. They cannot judge whether a question is correct or fair.
-- Alternative text can be added directly only while the latest version of a question has no attempts.
-- For calculated questions, the wildcards of Moodle are the better choice than variants.
+**Names in the toolkit**
 
-### How it was tested
+It saves who reviewed a question and with which comment, and who last changed a bank or a set of rules. Results of students appear only as totals. A request for export or deletion is handled through the Privacy API of Moodle. There is no connection to an outside service.
 
-Version 1.1.1 was checked with 106 unit tests and 13 browser scenarios in Chrome and Firefox. A bank with 2,000 questions and an import of 200 questions were tried with version 1.0.3. Safari, screen readers and larger banks were not part of these tests.
+## Pictures
+
+The first picture is the header drawing of the README as a still PNG. The others are screenshots of a running Moodle, in this order:
+
+1. Academic Toolkit. The index card of one example question: what learners chose, facility 58 percent, discrimination 0.09 and so below the limit, four exams, in cool-down, outcome LO3, and the stamp Needs triage.
+2. The question bank of a physiology course with extra columns: a check for errors, the use in quizzes, how many people solved a question, how well it separates strong and weak students, and learning outcome with Bloom level.
+3. A panel beside the question list shows an error: the picture of a question has no alternative text. The teacher has typed a description and can apply it, approve the question or return it with a comment.
+4. Rules for a final exam. The first rule asks for five questions on one learning outcome at the level Apply. A red bar says that only three fit, and a link offers a shorter waiting time with eight questions.
+5. A question on blood pressure is opened in the list. A bar beside each answer shows how many of 18 students chose it: half of them took 97 mmHg, a third the right answer, and one answer is marked as chosen by nobody.
+6. A grid with four learning outcomes and six Bloom levels. Each cell shows how many questions exist and how many are wanted, in green, yellow or red, and the last column marks outcomes with gaps.
 
 ## Tags
 

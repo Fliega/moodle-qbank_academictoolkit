@@ -139,7 +139,7 @@ class behat_qbank_academictoolkit extends behat_base {
         $text = ($html->find('css', '#region-main, #page-content, .box.errorbox') ?? $html)->getText();
         $this->getSession()->visit($this->locate_path('/'));
         $refusals = "/do not currently have permissions|You don't have permission to view|Access denied|"
-            . "You don't have access to this activity/i";
+            . "You don't have access to this activity|this activity is currently hidden/i";
         if (!preg_match($refusals, $text)) {
             throw new \Behat\Mink\Exception\ExpectationException(
                 'The page was not refused: ' . core_text::substr($text, 0, 500),

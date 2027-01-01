@@ -18,7 +18,7 @@
  * English strings of the Academic Toolkit.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -43,6 +43,7 @@ $string['approve'] = 'Approve';
 $string['approved'] = 'Question approved and set to ready.';
 $string['assemble'] = 'Assemble exam';
 $string['assembled'] = '{$a} questions were added to the quiz.';
+$string['assembled1'] = '1 question was added to the quiz.';
 $string['assemblerstep1'] = 'Name the blueprint and add rules';
 $string['assemblerstep2'] = 'Fill a quiz';
 $string['attempts'] = 'Attempts';
@@ -80,6 +81,7 @@ $string['bulkretire_intro'] = 'Move the selected questions out of active use int
 $string['bulkreview'] = 'Request review';
 $string['bulkreview_intro'] = 'Send the selected questions to a reviewer. They stay drafts until approved.';
 $string['bulkselected'] = '{$a} questions selected.';
+$string['bulkselected1'] = '1 question selected.';
 $string['cachedef_coverage'] = 'Coverage matrix counts per question bank';
 $string['cachedef_profiles'] = 'Resolved question bank profiles';
 $string['cachedef_usage'] = 'Quiz usage counts per question';
@@ -122,10 +124,12 @@ $string['duplicatehidden'] = 'A question that you may not see';
 $string['erroralttext'] = 'Enter an alternative text of at most 250 characters.';
 $string['errorblockedbylint'] = 'This question has pre-flight errors. Fix them before it can be set to ready.';
 $string['errorbloomlevel'] = 'Unknown Bloom level.';
+$string['errorblueprintbank'] = 'This blueprint belongs to another question bank.';
 $string['errorblueprintname'] = 'Enter a name for the blueprint.';
 $string['errorcategory'] = 'The category does not belong to this question bank.';
 $string['errorchoosequiz'] = 'Choose the quiz to add the questions to.';
 $string['errorcommentrequired'] = 'Add a comment that tells the author what to change.';
+$string['errorcommenttoolong'] = 'The comment can have at most {$a} characters.';
 $string['errorcriticalorder'] = 'The critical discrimination must not be higher than the minimum discrimination.';
 $string['errorfacilityorder'] = 'The upper facility limit must be higher than the lower one.';
 $string['errorformat'] = 'This file format is not supported.';
@@ -143,14 +147,18 @@ $string['errorpolicyname'] = 'Enter a name for the policy.';
 $string['errorpoolshort'] = 'Rule {$a->rule} asks for {$a->requested} questions but only {$a->eligible} are eligible.';
 $string['errorprofilelocked'] = 'The purpose of this bank is locked by an administrator policy.';
 $string['errorquestionattempted'] = 'Students have already attempted this version. Edit the question to create a new version instead.';
+$string['errorquestiondeleted'] = 'This question has been deleted from the question bank. It is kept only for the quizzes that use it.';
+$string['errorquizaccess'] = 'You cannot open the course of this quiz any more.';
 $string['errorquizhasattempts'] = 'The quiz already has student attempts, so its questions cannot be changed.';
 $string['errorrange'] = 'Enter a value between {$a->min} and {$a->max}.';
 $string['errorreviewercap'] = 'This user cannot review questions in this bank.';
 $string['errorsentalready'] = 'The blueprint was sent already, but no answer has arrived. Look in another tab whether it was saved or the questions are in the quiz. Click again to send it once more.';
+$string['errorsignedout'] = 'Your session has ended. Log in again in another tab, then come back and repeat the last step. Your input is still on this page.';
 $string['errorunknownpurpose'] = 'Unknown bank purpose: {$a}';
 $string['errorunreachable'] = 'The server cannot be reached at the moment. Your input is still on this page. Try again in a moment.';
 $string['errorvariantimport'] = 'The variants could not be created: {$a}';
 $string['errorvariantinvalid'] = 'The parameter table is not valid: {$a}';
+$string['errorvariantssent'] = 'The table was sent already, but no answer has arrived. Look in the question bank in another tab whether the variants are there. Click again to send it once more.';
 $string['eventbankpurposeupdated'] = 'Question bank purpose changed';
 $string['eventbanksettingsupdated'] = 'Question bank toolkit settings updated';
 $string['eventblueprintcreated'] = 'Exam blueprint created';
@@ -212,7 +220,9 @@ $string['flagexposure'] = 'used in {$a} exams, more than the limit';
 $string['generatevariants'] = 'Generate variants';
 $string['hasattempts'] = 'has attempts';
 $string['importconfirm'] = 'Import {$a} questions';
+$string['importconfirm1'] = 'Import 1 question';
 $string['imported'] = '{$a} questions imported.';
+$string['imported1'] = '1 question imported.';
 $string['importfile'] = 'Question file';
 $string['importfile_help'] = 'A file in GIFT or Moodle XML format. Nothing is saved until you confirm the preview.';
 $string['importformat'] = 'File format';
@@ -267,8 +277,10 @@ $string['lintwarning'] = 'Warnings';
 $string['lintwarning1'] = '1 warning';
 $string['lintwarnings'] = '{$a} warnings';
 $string['liveattempts'] = '{$a} open attempts';
+$string['liveattempts1'] = '1 open attempt';
 $string['liveexam'] = 'Live exam';
 $string['liveexamtitle'] = '{$a} students are sitting an exam with this question right now. Do not edit it.';
+$string['liveexamtitle1'] = '1 student is sitting an exam with this question right now. Do not edit it.';
 $string['livepreview'] = 'Live preview';
 $string['locked'] = 'Locked';
 $string['lockedbyadmin'] = 'Locked by a site administrator';
@@ -278,12 +290,14 @@ $string['messageprovider:itemflagged'] = 'Questions flagged by the semester hygi
 $string['messageprovider:readinessreminder'] = 'Exam readiness reminders from the department';
 $string['messageprovider:reviewdecision'] = 'Review decisions on your draft questions';
 $string['mintvariants'] = 'Create {$a} variants';
+$string['mintvariants1'] = 'Create 1 variant';
 $string['msgflagged_body'] = 'The weekly check of your question banks found questions that need a look:
 
 {$a}
 
 Over-exposed questions may be known to students. Questions with very low discrimination do not separate stronger and weaker students.';
 $string['msgflagged_subject'] = '{$a} of your questions need a look';
+$string['msgflagged_subject1'] = '1 of your questions needs a look';
 $string['msgreminder_body'] = '{$a->sender} asks you to check the exam readiness of the question bank in {$a->course}: draft questions, pre-flight errors and items that need triage.
 
 {$a->note}';
@@ -336,6 +350,7 @@ The codes become the rows of the coverage matrix and are offered when questions 
 $string['outcomenone'] = 'No outcome';
 $string['outcomes'] = 'Learning outcomes';
 $string['outcomesassigned'] = 'Outcome and Bloom level updated for {$a} questions.';
+$string['outcomesassigned1'] = 'Outcome and Bloom level updated for 1 question.';
 $string['pluginname'] = 'Academic Toolkit';
 $string['policies'] = 'Policy presets';
 $string['policiesintro'] = 'Policy presets bundle thresholds for a group of question banks. Assign a preset to a course category to apply it to every bank below it; lock it to stop teachers from weakening the values.';
@@ -401,16 +416,19 @@ $string['readiness'] = 'Readiness';
 $string['relaxcooldown'] = 'Relax cool-down to {$a->days} days ({$a->eligible} eligible)';
 $string['remindernote'] = 'Note to course leads (optional)';
 $string['remindersent'] = 'Reminders sent to {$a} course leads.';
+$string['remindersent1'] = 'Reminder sent to 1 course lead.';
 $string['removerow'] = 'Remove row {$a}';
 $string['removerule'] = 'Remove rule';
 $string['retireconfirm'] = 'The selected questions will be moved to the category "{$a}" and set to draft. Quizzes that already use them keep working.';
 $string['retired'] = '{$a} questions retired to the revision pool.';
+$string['retired1'] = '1 question retired to the revision pool.';
 $string['returned'] = 'Question returned to its author.';
 $string['returnforrevision'] = 'Return';
 $string['review'] = 'Review';
 $string['reviewcomment'] = 'Comment for the author';
 $string['reviewer'] = 'Reviewer';
 $string['reviewerassigned'] = 'Reviewer set for {$a} questions.';
+$string['reviewerassigned1'] = 'Reviewer set for 1 question.';
 $string['reviewhistory'] = 'Review history';
 $string['reviewqueueall'] = 'All drafts';
 $string['reviewqueuemine'] = 'Drafts assigned to me';
@@ -486,7 +504,8 @@ $string['untagged'] = 'Not mapped';
 $string['untaggedcount'] = '{$a} questions without outcome';
 $string['uploadcsv'] = 'Upload CSV';
 $string['usage'] = 'Usage';
-$string['usagehidden'] = '{$a} more quizzes in courses you cannot access.';
+$string['usagehidden'] = '{$a} more quizzes that you cannot open.';
+$string['usagehidden1'] = '1 more quiz that you cannot open.';
 $string['usagelist'] = 'Quizzes using this question';
 $string['usedinonequiz'] = 'Used in 1 quiz';
 $string['usedinquizzes'] = 'Used in {$a} quizzes';
@@ -506,6 +525,7 @@ $string['variantnotokenshelp'] = 'This question has no tokens yet. Edit it and w
 $string['variantpastehelp'] = 'Paste rows from a spreadsheet into the grid (the first row may name the tokens), upload a CSV file, or type the values. Every row becomes one new question.';
 $string['variantrowempty'] = 'Row {$a} has empty cells.';
 $string['variantsminted'] = '{$a} variants created.';
+$string['variantsminted1'] = '1 variant created.';
 $string['variantstudio'] = 'Variant Studio';
 $string['variantstudio_intro'] = 'Write one row per variant. Each row becomes a copy of the question with the placeholders replaced.';
 $string['variantstudiofor'] = 'Variant Studio: {$a}';

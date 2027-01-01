@@ -18,7 +18,7 @@
  * Bulk actions from the question bank list: outcomes, reviewer and retirement.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -88,7 +88,7 @@ if (optional_param('confirm', 0, PARAM_BOOL) && confirm_sesskey()) {
                 optional_param('changeoutcome', 0, PARAM_BOOL) ? $code : null,
                 $bloom >= 0 ? $bloom : null
             );
-            $message = get_string('outcomesassigned', 'qbank_academictoolkit', $count);
+            $message = toolkit::count_string('outcomesassigned', $count);
             break;
         case 'review':
             foreach ($questions as $question) {
@@ -96,11 +96,11 @@ if (optional_param('confirm', 0, PARAM_BOOL) && confirm_sesskey()) {
             }
             $reviewer = required_param('reviewerid', PARAM_INT);
             $count = review_manager::assign_reviewer($entryids, $reviewer, $context);
-            $message = get_string('reviewerassigned', 'qbank_academictoolkit', $count);
+            $message = toolkit::count_string('reviewerassigned', $count);
             break;
         default:
             $count = review_manager::retire(array_keys($questions), $context);
-            $message = get_string('retired', 'qbank_academictoolkit', $count);
+            $message = toolkit::count_string('retired', $count);
     }
     redirect($returnurl, $message, null, \core\output\notification::NOTIFY_SUCCESS);
 }
@@ -115,6 +115,7 @@ $templatecontext = [
     'sesskey' => sesskey(),
     'selected' => implode(',', array_keys($questions)),
     'count' => count($questions),
+    'selectedlabel' => toolkit::count_string('bulkselected', count($questions)),
     'questions' => array_values(array_map(
         fn($q) => ['name' => format_string($q->name, true, ['escape' => false])],
         array_slice($questions, 0, 20)

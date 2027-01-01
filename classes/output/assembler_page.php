@@ -24,7 +24,7 @@ use qbank_academictoolkit\manager\profile_manager;
  * Template data of the exam assembler page.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -46,7 +46,7 @@ class assembler_page {
         foreach (blueprint_assembler::get_blueprints($context) as $bp) {
             $blueprints[] = [
                 'id' => (int)$bp->id,
-                'name' => format_string($bp->name, true, ['escape' => false]),
+                'name' => toolkit::plain_name($bp->name),
                 'rulecount' => count($bp->rules),
                 'questioncount' => array_sum(array_column($bp->rules, 'count')),
                 'rulesjson' => json_encode($bp->rules),

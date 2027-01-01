@@ -70,19 +70,20 @@ to run; the first task checks all existing questions. Then open a shared bank an
 ## Quality
 
 <details>
-<summary>106 unit tests, and a shared bank with 2,000 questions. Not tried on Safari, with screen readers or in larger banks.</summary>
+<summary>140 unit tests, and a shared bank with 2,000 questions. Not tried on Safari, with screen readers or in larger banks.</summary>
 
 <br>
 
-| What | How much (version 1.1.1) |
+| What | How much (version 1.1.2) |
 |---|---|
-| Unit tests | 106 tests with 633 checks, Moodle 5.0 (PostgreSQL) and 5.3 (PostgreSQL and MariaDB) |
-| Browser tests | 13 scenarios with 171 steps in Chrome and in Firefox, Moodle 5.3 |
+| Unit tests | 140 tests with 766 checks, Moodle 5.3, PostgreSQL and MariaDB |
+| Browser tests | 21 scenarios with 318 steps in Chrome, Moodle 5.3; in Firefox with version 1.1.1 |
+| JavaScript tests | 40 tests in Node.js 22, among them lost connections and quick clicks |
 | Data (with 1.0.3-beta) | a shared bank with 2,000 questions, an import of 200, a quiz with 60 attempts, backup and restore |
 | Roles (with 1.0.3-beta) | author, reviewer, learner, administrator, teacher of another course; ids of other banks and a wrong session key |
 | Layout (with 1.0.3-beta) | overview, assembler, coverage and variants in four widths, light and dark |
 
-Version 1.1.1 changes only how the statistics task loads its library. It was tried on a site updated from 1.1.0. The
+Version 1.1.2 was not tried again with a large bank. The
 [test plan](https://github.com/Fliega/moodle-qbank_academictoolkit/blob/main/docs/TEST_PLAN.md) describes the cases, the data and
 the measured figures.
 

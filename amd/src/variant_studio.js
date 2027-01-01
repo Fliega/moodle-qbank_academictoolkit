@@ -17,19 +17,26 @@
  * Variant Studio grid: paste from a spreadsheet, upload CSV, validate and preview.
  *
  * @module     qbank_academictoolkit/variant_studio
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 import {getString} from 'core/str';
 import Pending from 'core/pending';
+import {checkSession} from './repository';
+
+/** @type {number} Time in milliseconds after which another click means that the sending was stopped. */
+const RESEND_AFTER = 2000;
 
 let root = null;
 let tokens = [];
 let maxrows = 100;
 let focusrow = 0;
 let validation = 0;
+let sending = false;
+let senttime = 0;
+let checked = false;
 
 /**
  * Split pasted or uploaded text into rows of cells (tab separated wins over commas).
@@ -38,35 +45,45 @@ let validation = 0;
  * @returns {Array<Array<String>>}
  */
 export const parseTable = (text) => {
-    const lines = text.replace(/\r\n?/g, '\n').split('\n').filter((l) => l.trim() !== '');
-    if (!lines.length) {
-        return [];
-    }
-    const separator = lines[0].includes(';') && !lines[0].includes(',') ? ';' : ',';
-    const delimiter = lines[0].includes('\t') ? '\t' : separator;
-    return lines.map((line) => {
-        const cells = [];
-        let cell = '';
-        let quoted = false;
-        for (let i = 0; i < line.length; i++) {
-            const ch = line[i];
-            if (ch === '"') {
-                if (quoted && line[i + 1] === '"') {
-                    cell += '"';
-                    i++;
-                } else {
-                    quoted = !quoted;
-                }
-            } else if (ch === delimiter && !quoted) {
-                cells.push(cell.trim());
-                cell = '';
-            } else {
-                cell += ch;
-            }
-        }
+    // Spreadsheet programs put an invisible mark in front of a CSV file.
+    const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    const first = source.trimStart().split('\n')[0];
+    const separator = first.includes(';') && !first.includes(',') ? ';' : ',';
+    const delimiter = first.includes('\t') ? '\t' : separator;
+    const table = [];
+    let cells = [];
+    let cell = '';
+    let quoted = false;
+    const endCell = () => {
         cells.push(cell.trim());
-        return cells;
-    });
+        cell = '';
+    };
+    const endRow = () => {
+        endCell();
+        if (cells.some((one) => one !== '')) {
+            table.push(cells);
+        }
+        cells = [];
+    };
+    for (let i = 0; i < source.length; i++) {
+        const ch = source[i];
+        if (ch === '"' && quoted && source[i + 1] === '"') {
+            cell += '"';
+            i++;
+        } else if (ch === '"' && (quoted || cell.trim() === '')) {
+            // A quote inside of a text, as in 5" pipe, is an ordinary sign.
+            quoted = !quoted;
+        } else if (ch === delimiter && !quoted) {
+            endCell();
+        } else if (ch === '\n' && !quoted) {
+            endRow();
+        } else {
+            // A field of the grid has one line.
+            cell += ch === '\n' ? ' ' : ch;
+        }
+    }
+    endRow();
+    return table;
 };
 
 /**
@@ -82,14 +99,11 @@ const readRows = () => [...root.querySelectorAll('[data-region="qbat-grid-body"]
  *
  * @param {String[]} values
  */
-const addRow = async(values = []) => {
-    const body = root.querySelector('[data-region="qbat-grid-body"]');
-    const index = body.children.length;
+const addRow = (values = []) => {
     const tr = document.createElement('tr');
     const num = document.createElement('th');
     num.scope = 'row';
     num.className = 'qbat-rownum';
-    num.textContent = String(index + 1);
     tr.appendChild(num);
     for (let col = 0; col < tokens.length; col++) {
         const td = document.createElement('td');
@@ -97,7 +111,6 @@ const addRow = async(values = []) => {
         input.type = 'text';
         input.className = 'form-control form-control-sm';
         input.value = values[col] ?? '';
-        input.setAttribute('aria-label', await getString('cellfor', 'qbank_academictoolkit', {row: index + 1, token: tokens[col]}));
         td.appendChild(input);
         tr.appendChild(td);
     }
@@ -107,20 +120,24 @@ const addRow = async(values = []) => {
     remove.className = 'btn btn-sm btn-link text-danger';
     remove.dataset.action = 'qbat-remove-row';
     remove.textContent = '×';
-    remove.setAttribute('aria-label', await getString('removerow', 'qbank_academictoolkit', index + 1));
     td.appendChild(remove);
     tr.appendChild(td);
-    body.appendChild(tr);
+    root.querySelector('[data-region="qbat-grid-body"]').appendChild(tr);
 };
 
 /**
- * Renumber rows after a removal.
+ * Number the rows and name their fields, after rows were added or removed.
  */
-const renumber = () => {
-    root.querySelectorAll('[data-region="qbat-grid-body"] tr').forEach((tr, i) => {
-        tr.querySelector('.qbat-rownum').textContent = String(i + 1);
-    });
-};
+const renumber = () => Promise.all([...root.querySelectorAll('[data-region="qbat-grid-body"] tr')].map(async(tr, i) => {
+    tr.querySelector('.qbat-rownum').textContent = String(i + 1);
+    const names = await Promise.all([
+        ...tokens.map((token) => getString('cellfor', 'qbank_academictoolkit', {row: i + 1, token})),
+        getString('removerow', 'qbank_academictoolkit', i + 1),
+    ]);
+    if (tr.querySelector('.qbat-rownum').textContent === String(i + 1)) {
+        tr.querySelectorAll('input, button').forEach((field, n) => field.setAttribute('aria-label', names[n]));
+    }
+}));
 
 /**
  * Validate the grid, mark problems inline and update the mint button.
@@ -156,7 +173,7 @@ const validate = async() => {
         messages.push({key: 'varianttoomanyrows', param: maxrows});
     }
     const strings = await Promise.all(messages.map((m) => getString(m.key, 'qbank_academictoolkit', m.param)));
-    const label = await getString('mintvariants', 'qbank_academictoolkit', rows.length);
+    const label = await getString(rows.length === 1 ? 'mintvariants1' : 'mintvariants', 'qbank_academictoolkit', rows.length);
     if (run !== validation) {
         return;
     }
@@ -194,17 +211,18 @@ const fillPlaceholders = (source, row) => {
         if (node.nodeType !== Node.ELEMENT_NODE) {
             continue;
         }
-        [...node.attributes].forEach((attribute) => {
-            const filled = attribute.value.replace(pattern, (match, token) => valueOf(token));
-            if (filled === attribute.value || /^(on|srcdoc$)/i.test(attribute.name)) {
+        node.getAttributeNames().forEach((name) => {
+            const value = node.getAttribute(name);
+            const filled = value.replace(pattern, (match, token) => valueOf(token));
+            if (filled === value || /^(on|srcdoc$)/i.test(name)) {
                 return;
             }
             // Browsers ignore spaces and control characters in the scheme of an address.
             if (/^(javascript|vbscript|data):/i.test(filled.replace(/[^\x21-\x7e]/g, ''))) {
-                node.removeAttribute(attribute.name);
+                node.removeAttribute(name);
                 return;
             }
-            attribute.value = filled;
+            node.setAttribute(name, filled);
         });
     }
     textnodes.forEach((node) => {
@@ -242,19 +260,80 @@ const preview = async() => {
 };
 
 /**
+ * Say what is wrong below the grid.
+ *
+ * @param {String} message
+ */
+const showProblem = (message) => {
+    const errors = root.querySelector('[data-region="qbat-grid-errors"]');
+    errors.textContent = message;
+    errors.scrollIntoView({block: 'nearest'});
+};
+
+/**
  * Load rows into the grid, skipping a header row that names the tokens.
  *
  * @param {Array<Array<String>>} table
+ * @param {Boolean} replace whether the rows of the grid are replaced
  */
-const loadRows = async(table) => {
+const loadRows = async(table, replace) => {
     if (table.length && table[0].every((cell) => tokens.includes(cell.replace(/[{}\s]/g, '')))) {
         const header = table.shift().map((cell) => cell.replace(/[{}\s]/g, ''));
         table = table.map((row) => tokens.map((token) => row[header.indexOf(token)] ?? ''));
     }
-    for (const row of table) {
-        await addRow(row);
+    if (table.length > maxrows) {
+        // Thousands of rows would stop the browser, and the rows of the grid would be gone for nothing.
+        showProblem(await getString('varianttoomanyrows', 'qbank_academictoolkit', maxrows));
+        return;
     }
-    validate();
+    if (replace) {
+        root.querySelector('[data-region="qbat-grid-body"]').replaceChildren();
+    }
+    table.forEach((row) => addRow(row));
+    renumber();
+    await validate();
+};
+
+/**
+ * Send the rows, but only when the page can be left without losing them.
+ *
+ * @param {SubmitEvent} e
+ */
+const onSubmit = async(e) => {
+    if (checked) {
+        checked = false;
+        return;
+    }
+    e.preventDefault();
+    const rows = readRows();
+    if (sending) {
+        if (senttime && Date.now() - senttime > RESEND_AFTER) {
+            sending = false;
+            showProblem(await getString('errorvariantssent', 'qbank_academictoolkit'));
+        }
+        return;
+    }
+    if (!rows.length || rows.some((row) => row.some((v) => v.trim() === ''))) {
+        validate();
+        return;
+    }
+    const form = e.target;
+    const pending = new Pending('qbank_academictoolkit/variant_studio:submit');
+    // A second click would create the variants twice.
+    sending = true;
+    senttime = 0;
+    root.querySelector('[data-region="qbat-table-json"]').value = JSON.stringify({header: tokens, rows});
+    try {
+        await checkSession();
+        checked = true;
+        senttime = Date.now();
+        form.requestSubmit(root.querySelector('[data-region="qbat-mint"]'));
+    } catch (error) {
+        sending = false;
+        showProblem(error.message);
+    } finally {
+        pending.resolve();
+    }
 };
 
 /**
@@ -270,9 +349,15 @@ export const init = async(selector) => {
     const pending = new Pending('qbank_academictoolkit/variant_studio:init');
     tokens = JSON.parse(root.dataset.tokens || '[]');
     maxrows = parseInt(root.dataset.maxrows, 10) || 100;
-    await addRow();
+    // Rows that the server has refused are shown again.
+    const draft = JSON.parse(root.dataset.draft || '[]');
+    (draft.length ? draft : [[]]).forEach((row) => addRow(row));
+    renumber();
     await validate();
     pending.resolve();
+    window.addEventListener('pageshow', () => {
+        sending = false;
+    });
 
     const body = root.querySelector('[data-region="qbat-grid-body"]');
     body.addEventListener('paste', async(e) => {
@@ -283,10 +368,7 @@ export const init = async(selector) => {
         e.preventDefault();
         // Replace the empty starter row instead of keeping it.
         const rows = readRows();
-        if (rows.length === 1 && rows[0].every((v) => v === '')) {
-            body.innerHTML = '';
-        }
-        await loadRows(parseTable(text));
+        await loadRows(parseTable(text), rows.length === 1 && rows[0].every((v) => v === ''));
     });
     body.addEventListener('input', () => validate());
     body.addEventListener('focusin', (e) => {
@@ -294,18 +376,20 @@ export const init = async(selector) => {
         focusrow = [...body.children].indexOf(tr);
         preview();
     });
-    root.addEventListener('click', async(e) => {
+    root.addEventListener('click', (e) => {
         const action = e.target.closest('[data-action]')?.dataset.action;
         if (action === 'qbat-add-row') {
-            await addRow();
+            addRow();
+            renumber();
             validate();
         } else if (action === 'qbat-remove-row') {
             e.target.closest('tr').remove();
             renumber();
             validate();
         } else if (action === 'qbat-clear') {
-            body.innerHTML = '';
-            await addRow();
+            body.replaceChildren();
+            addRow();
+            renumber();
             validate();
         }
     });
@@ -314,17 +398,8 @@ export const init = async(selector) => {
         if (!file) {
             return;
         }
-        body.innerHTML = '';
-        await loadRows(parseTable(await file.text()));
+        await loadRows(parseTable(await file.text()), true);
         e.target.value = '';
     });
-    root.querySelector('[data-region="qbat-mint-form"]').addEventListener('submit', (e) => {
-        const rows = readRows();
-        if (!rows.length || rows.some((row) => row.some((v) => v.trim() === ''))) {
-            e.preventDefault();
-            validate();
-            return;
-        }
-        root.querySelector('[data-region="qbat-table-json"]').value = JSON.stringify({header: tokens, rows});
-    });
+    root.querySelector('[data-region="qbat-mint-form"]').addEventListener('submit', onSubmit);
 };

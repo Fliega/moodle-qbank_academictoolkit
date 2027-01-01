@@ -27,7 +27,7 @@ use qbank_academictoolkit\manager\psychometric_sync;
  * Inline X-Ray data of a question: prompt, answers, marks, feedback and selection rates.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

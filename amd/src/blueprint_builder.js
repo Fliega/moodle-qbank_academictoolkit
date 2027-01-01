@@ -17,7 +17,7 @@
  * Exam blueprint builder with a live pool depth meter per rule.
  *
  * @module     qbank_academictoolkit/blueprint_builder
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -39,6 +39,7 @@ let config = {};
 let rules = [];
 let timer = null;
 let lastrequest = 0;
+let lastrender = 0;
 let sent = false;
 let senttime = 0;
 let checked = false;
@@ -58,6 +59,7 @@ const newRule = () => ({label: '', categoryid: 0, subcategories: true, outcomeco
 const renderRules = async() => {
     const pending = new Pending('qbank_academictoolkit/blueprint_builder:render');
     const container = root.querySelector('[data-region="qbat-rules"]');
+    const number = ++lastrender;
     const html = await Promise.all(rules.map((rule, index) => Promise.resolve(Templates.render(
         'qbank_academictoolkit/blueprint_rule', {
             index,
@@ -72,8 +74,12 @@ const renderRules = async() => {
             outcomes: config.outcomes.map((code) => ({code, selected: code === rule.outcomecode})),
             blooms: config.blooms.map((b) => ({...b, checked: rule.bloomlevels.includes(b.level)})),
         }))));
-    container.innerHTML = html.join('');
     pending.resolve();
+    if (number !== lastrender) {
+        // The rules have changed while the templates were loading.
+        return;
+    }
+    container.innerHTML = html.join('');
     refresh();
 };
 
@@ -112,6 +118,10 @@ const validate = async() => {
             marks: rules.reduce((sum, r) => sum + (r.count || 0) * (r.mark || 1), 0)}},
     ]);
     root.querySelectorAll('[data-region="qbat-rule"]').forEach((fieldset, i) => {
+        if (!rules[i]) {
+            // Removed a moment ago, the page follows.
+            return;
+        }
         const input = fieldset.querySelector('[data-field="count"]');
         const ok = rules[i].count >= 1 && rules[i].count <= 200;
         input.classList.toggle('is-invalid', !ok);

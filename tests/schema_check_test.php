@@ -28,7 +28,7 @@ require_once($CFG->libdir . '/ddllib.php');
  * Installed schema matches install.xml, and the upgrade reconcile step repairs a foreign schema.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \qbank_academictoolkit\local\schema_check

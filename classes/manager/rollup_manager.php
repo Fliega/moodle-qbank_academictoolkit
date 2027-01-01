@@ -23,7 +23,7 @@ use qbank_academictoolkit\local\toolkit;
  * Department readiness figures across all question banks of a course category.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

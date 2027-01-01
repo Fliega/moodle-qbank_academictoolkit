@@ -20,7 +20,7 @@
  * php question/bank/academictoolkit/tests/real/seed.php --password='...' [--questions=2000] [--students=60]
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

@@ -2,7 +2,7 @@
  * Academic Toolkit styles. Every selector is scoped to the plugin's own qbat- classes.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -462,4 +462,15 @@ a.qbat-kpi-card:focus {
     padding: .4rem .6rem;
     font-size: .875rem;
     white-space: nowrap;
+}
+
+/* Message about a lost request, above the inspector and dialogues. */
+.qbat-notice {
+    position: fixed;
+    z-index: 2000;
+    top: 4.5rem;
+    left: 50%;
+    width: calc(100% - 2rem);
+    max-width: 32rem;
+    transform: translateX(-50%);
 }

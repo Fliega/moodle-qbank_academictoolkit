@@ -28,7 +28,7 @@ require_once($CFG->libdir . '/formslib.php');
  * Bank settings: purpose, thresholds and the learning outcome list.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -98,31 +98,7 @@ class bank_settings_form extends \moodleform {
 
     #[\Override]
     public function validation($data, $files) {
-        $errors = parent::validation($data, $files);
-        foreach (['min_discrimination', 'critical_discrimination'] as $key) {
-            if (isset($data[$key]) && ($data[$key] < -1 || $data[$key] > 1)) {
-                $errors[$key] = get_string('errorrange', toolkit::COMPONENT, ['min' => -1, 'max' => 1]);
-            }
-        }
-        foreach (['facility_low', 'facility_high'] as $key) {
-            if (isset($data[$key]) && ($data[$key] < 0 || $data[$key] > 100)) {
-                $errors[$key] = get_string('errorrange', toolkit::COMPONENT, ['min' => 0, 'max' => 100]);
-            }
-        }
-        if (isset($data['facility_low'], $data['facility_high']) && $data['facility_low'] >= $data['facility_high']) {
-            $errors['facility_high'] = get_string('errorfacilityorder', toolkit::COMPONENT);
-        }
-        foreach (['cooldown_days' => 3650, 'max_exposure' => 1000, 'lo_target' => 1000] as $key => $max) {
-            if (isset($data[$key]) && ($data[$key] < 0 || $data[$key] > $max)) {
-                $errors[$key] = get_string('errorrange', toolkit::COMPONENT, ['min' => 0, 'max' => $max]);
-            }
-        }
-        if (
-            isset($data['critical_discrimination'], $data['min_discrimination'])
-                && $data['critical_discrimination'] > $data['min_discrimination']
-        ) {
-            $errors['critical_discrimination'] = get_string('errorcriticalorder', toolkit::COMPONENT);
-        }
+        $errors = profile_manager::threshold_errors($data) + parent::validation($data, $files);
         [, $outcomeerrors] = self::parse_outcomes((string)($data['outcomes'] ?? ''));
         if ($outcomeerrors) {
             $errors['outcomes'] = implode(' ', $outcomeerrors);

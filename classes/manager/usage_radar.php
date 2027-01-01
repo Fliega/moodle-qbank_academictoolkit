@@ -25,7 +25,7 @@ use qbank_academictoolkit\local\toolkit;
  * from fixed entries, so they are not attributed to individual questions here.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -82,7 +82,7 @@ class usage_radar {
     /**
      * Quizzes that use an entry, with exam window and open attempts.
      *
-     * Only quizzes the current user can see in their course are named; others are counted.
+     * Only quizzes that the current user can open at this moment are named; others are counted.
      *
      * @param int $entryid
      * @return array ['quizzes' => list, 'hidden' => int]
@@ -102,9 +102,11 @@ class usage_radar {
             'entryid' => $entryid], 0, 200);
         $quizzes = [];
         $hidden = 0;
+        $courses = [];
         foreach ($rows as $row) {
-            $cm = get_coursemodule_from_instance('quiz', $row->id, $row->course, false, IGNORE_MISSING);
-            if (!$cm || !has_capability('mod/quiz:view', \context_module::instance($cm->id))) {
+            $courses[$row->course] ??= can_access_course(get_course($row->course), null, '', true);
+            $cm = $courses[$row->course] ? (get_fast_modinfo($row->course)->instances['quiz'][$row->id] ?? null) : null;
+            if (!$cm || !$cm->uservisible || !has_capability('mod/quiz:view', $cm->context)) {
                 $hidden++;
                 continue;
             }
@@ -113,7 +115,7 @@ class usage_radar {
                 'name' => format_string(
                     $row->name,
                     true,
-                    ['context' => \context_module::instance($cm->id), 'escape' => false]
+                    ['context' => $cm->context, 'escape' => false]
                 ),
                 'course' => format_string($row->shortname, true, ['escape' => false]),
                 'timeopen' => (int)$row->timeopen,

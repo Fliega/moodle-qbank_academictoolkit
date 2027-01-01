@@ -75,7 +75,7 @@ All images are mockups of a Moodle 5 site with sample data, not screen captures.
 | Moodle | 5.0 to 5.3 LTS |
 | PHP | 8.2 or later, as required by the Moodle release |
 | Databases | PostgreSQL and MariaDB (tested) |
-| Release | 1.1.1 |
+| Release | 1.1.2 |
 | Dependencies | No additional plugins. Uses the question bank activity (`mod_qbank`) and the quiz statistics report (`quiz_statistics`) of Moodle. |
 
 ## Installation

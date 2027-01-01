@@ -28,7 +28,7 @@ use qbank_academictoolkit\manager\psychometric_sync;
  * The files are therefore loaded by a bare PHP process, with an empty file in place of the library.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \qbank_academictoolkit\manager\psychometric_sync

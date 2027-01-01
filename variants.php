@@ -18,7 +18,7 @@
  * Variant Studio: mint native question variants from a table of parameter values.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -28,6 +28,7 @@ require_once(__DIR__ . '/../../../config.php');
 require_once($CFG->libdir . '/questionlib.php');
 
 use qbank_academictoolkit\local\page_helper;
+use qbank_academictoolkit\local\toolkit;
 use qbank_academictoolkit\manager\variant_cloner;
 
 $cmid = required_param('cmid', PARAM_INT);
@@ -50,21 +51,28 @@ $tokens = variant_cloner::find_tokens($question);
 $bankurl = new moodle_url('/question/edit.php', ['cmid' => $cmid]);
 $name = format_string($question->name, true, ['escape' => false]);
 
+$draft = [];
 if (optional_param('mint', 0, PARAM_BOOL) && confirm_sesskey()) {
     $table = json_decode(required_param('table', PARAM_RAW), true);
-    $header = array_map('strval', (array)($table['header'] ?? []));
-    $rows = array_map(fn($r) => array_map('strval', (array)$r), (array)($table['rows'] ?? []));
+    $texts = fn($values): array => array_map(fn($value) => is_scalar($value) ? (string)$value : '', array_values((array)$values));
+    $header = $texts($table['header'] ?? []);
+    $rows = array_map($texts, array_values((array)($table['rows'] ?? [])));
     try {
-        $ids = variant_cloner::mint($questionid, $header, $rows);
+        $count = count(variant_cloner::mint($questionid, $header, $rows));
     } catch (moodle_exception $e) {
-        redirect($url, $e->getMessage(), null, \core\output\notification::NOTIFY_ERROR);
+        // The table is shown again, so that nothing has to be typed twice.
+        \core\notification::error($e->getMessage());
+        $count = 0;
+        $draft = $header === $tokens ? $rows : [];
     }
-    redirect(
-        $bankurl,
-        get_string('variantsminted', 'qbank_academictoolkit', count($ids)),
-        null,
-        \core\output\notification::NOTIFY_SUCCESS
-    );
+    if ($count) {
+        redirect(
+            $bankurl,
+            toolkit::count_string('variantsminted', $count),
+            null,
+            \core\output\notification::NOTIFY_SUCCESS
+        );
+    }
 }
 
 $PAGE->requires->js_call_amd('qbank_academictoolkit/variant_studio', 'init', ['#qbat-variant-studio']);
@@ -112,6 +120,7 @@ echo $OUTPUT->render_from_template('qbank_academictoolkit/variant_studio', [
     'tokens' => array_map(fn($t) => ['name' => $t], $tokens),
     'hastokens' => !empty($tokens),
     'tokensjson' => json_encode($tokens),
+    'draftjson' => json_encode($draft),
     'maxrows' => (int)(get_config('qbank_academictoolkit', 'maxvariants') ?: variant_cloner::DEFAULT_MAX_ROWS),
     'actionurl' => $url->out(false),
     'sesskey' => sesskey(),

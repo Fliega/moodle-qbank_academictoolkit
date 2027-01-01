@@ -19,11 +19,11 @@
 
     Smart import preview: lint findings and near duplicates before saving.
 
-    Copyright 2026 Fliega {@link https://github.com/Fliega}
+    Copyright 2026 Fliega {@link http://fliega.com}
     Author Fliega
 
     Example context (json):
-    {"items": [{"name": "Q1", "qtype": "multichoice", "status": 2, "issues": ["Image 1 has no alternative text."], "duplicates": [{"questionid": 5, "name": "Q1 old", "similarity": 92}]}], "count": 1, "errors": 0, "duplicates": 1, "draftid": 123, "format": "gift", "categoryid": 4, "cmid": 9, "sesskey": "x", "actionurl": "#"}
+    {"items": [{"name": "Q1", "qtype": "multichoice", "status": 2, "issues": ["Image 1 has no alternative text."], "duplicates": [{"questionid": 5, "name": "Q1 old", "similarity": 92}]}], "count": 1, "confirmlabel": "Import 1 question", "errors": 0, "duplicates": 1, "draftid": 123, "format": "gift", "categoryid": 4, "cmid": 9, "sesskey": "x", "actionurl": "#"}
 }}
 <div class="qbat-import-preview qbat-panel">
     <p>{{#str}} importsummary, qbank_academictoolkit, {"count": {{count}}, "errors": {{errors}}, "duplicates": {{duplicates}}} {{/str}}</p>
@@ -50,7 +50,7 @@
         <input type="hidden" name="draftid" value="{{draftid}}">
         <input type="hidden" name="format" value="{{format}}">
         <input type="hidden" name="categoryid" value="{{categoryid}}">
-        <button type="submit" class="btn btn-primary">{{#str}} importconfirm, qbank_academictoolkit, {{count}} {{/str}}</button>
+        <button type="submit" class="btn btn-primary">{{confirmlabel}}</button>
         <a class="btn btn-secondary" href="{{actionurl}}">{{#str}} cancel {{/str}}</a>
     </form>
 </div>

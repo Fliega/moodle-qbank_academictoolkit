@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.1.2
+
+- Security: the list of quizzes that use a question named hidden quizzes and quizzes of courses that the person cannot open. They are
+  only counted now. Questions can no longer be added to a quiz in a course in which the person is suspended.
+- An ended session no longer costs work in the Variant Studio, the inspector and the settings. The table and the review comment stay on
+  the page with a message, and after a login in another tab the next click goes on. The forms for settings, import and policies
+  come back after the login; they showed an error before.
+- Without a connection, the question list shows a message. Nothing happened before, because the dialogue itself had to be loaded.
+  *Expand all* shows one message instead of one for each question.
+- A table that is refused when variants are created is still on the page. It was empty. A file with too many rows no longer replaces the
+  rows that were typed.
+- Pasted tables with line breaks or quotes in a cell arrive in the right columns.
+- A review comment is no longer lost when an outcome, a Bloom level or an alternative text of the same question is saved.
+- After quick clicks, the inspector showed the question whose answer came last, and an approval could go to the wrong one. The last of
+  several quick choices now wins, also for the purpose of the bank.
+- Names of policies and blueprints keep texts such as "p<0.05".
+- Limits outside of their range, such as a discrimination of 1.5, are refused in the settings and in policies.
+- Two people who delete or change the same policy or blueprint at the same time no longer get an error page.
+- A question that was deleted in the meantime can no longer be approved or returned. Review comments are limited to 5,000 characters.
+- Authors get a message about a worn-out question once, also when a run of "semester hygiene" was interrupted.
+- The readiness page of a hidden category asks for the login instead of showing an error.
+- A backup file with invalid rules in a blueprint can be restored. The restore stopped with a database error.
+- Messages about a single question or quiz no longer say "1 questions".
+
 ## 1.1.1
 
 Released on 2026-12-30.

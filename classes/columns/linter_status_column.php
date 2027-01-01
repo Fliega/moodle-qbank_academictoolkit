@@ -22,7 +22,7 @@ use qbank_academictoolkit\local\toolkit;
  * Pre-flight lint badge; opens the inspector drawer with the findings and quick fixes.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

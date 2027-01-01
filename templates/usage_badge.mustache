@@ -19,11 +19,11 @@
 
     Quiz usage badge and live exam shield.
 
-    Copyright 2026 Fliega {@link https://github.com/Fliega}
+    Copyright 2026 Fliega {@link http://fliega.com}
     Author Fliega
 
     Example context (json):
-    {"questionid": 12, "entryid": 7, "quizzes": 3, "usagelabel": "Used in 3 quizzes", "used": true, "live": true, "liveattempts": 41}
+    {"questionid": 12, "entryid": 7, "quizzes": 3, "usagelabel": "Used in 3 quizzes", "used": true, "live": true, "livetitle": "41 students are sitting an exam with this question right now."}
 }}
 <div class="d-flex flex-wrap gap-1 align-items-center">
     {{#used}}
@@ -36,7 +36,7 @@
     <span class="text-body-secondary small">{{#str}} notused, qbank_academictoolkit {{/str}}</span>
     {{/used}}
     {{#live}}
-    <span class="badge rounded-pill text-bg-danger qbat-live-badge" title="{{#str}} liveexamtitle, qbank_academictoolkit, {{liveattempts}} {{/str}}">
+    <span class="badge rounded-pill text-bg-danger qbat-live-badge" title="{{livetitle}}">
         {{#pix}} i/lock, core {{/pix}}{{#str}} liveexam, qbank_academictoolkit {{/str}}
     </span>
     {{/live}}

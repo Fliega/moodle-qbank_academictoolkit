@@ -19,11 +19,11 @@
 
     Inspector drawer body: lint findings, quick fixes and review actions; rendered by JavaScript.
 
-    Copyright 2026 Fliega {@link https://github.com/Fliega}
+    Copyright 2026 Fliega {@link http://fliega.com}
     Author Fliega
 
     Example context (json):
-    {"questionid": 12, "name": "Ohm law", "version": 3, "isdraft": true, "badgelabel": "1 error", "badgestyle": "danger", "issues": [{"code": "imgalt", "severity": "error", "style": "danger", "severitylabel": "Error", "message": "Image 1 has no alternative text.", "fix": "alttext", "index": 0, "src": "#"}], "canfix": true, "canapprove": true, "history": [], "editurl": "#", "position": "1 / 4", "outcomecode": "LO-3", "outcomes": [{"code": "LO-3", "description": "Analyse respiration", "selected": true}], "blooms": [{"level": 4, "name": "Analyse", "selected": true}], "canclassify": true, "quizzes": 3, "usagelabel": "Used in 3 quizzes", "live": 0, "hasstats": true, "attempts": 212, "facility": "72 %", "discrimination": "0.41", "options": [{"label": "Option A", "haspct": true, "pct": 68, "width": 68, "correct": true, "dead": false}], "hasoptions": true}
+    {"questionid": 12, "name": "Ohm law", "version": 3, "isdraft": true, "badgelabel": "1 error", "badgestyle": "danger", "issues": [{"code": "imgalt", "severity": "error", "style": "danger", "severitylabel": "Error", "message": "Image 1 has no alternative text.", "fix": "alttext", "index": 0, "src": "#"}], "canfix": true, "canapprove": true, "history": [], "editurl": "#", "position": "1 / 4", "outcomecode": "LO-3", "outcomes": [{"code": "LO-3", "description": "Analyse respiration", "selected": true}], "blooms": [{"level": 4, "name": "Analyse", "selected": true}], "canclassify": true, "quizzes": 3, "usagelabel": "Used in 3 quizzes", "live": 0, "livelabel": "0 open attempts", "hasstats": true, "attempts": 212, "facility": "72 %", "discrimination": "0.41", "options": [{"label": "Option A", "haspct": true, "pct": 68, "width": 68, "correct": true, "dead": false}], "hasoptions": true}
 }}
 <div class="qbat-inspector" data-questionid="{{questionid}}">
     <div class="d-flex justify-content-between align-items-start mb-2 pe-4">
@@ -97,7 +97,7 @@
     <div role="tabpanel" id="qbat-panel-stats-{{questionid}}" aria-labelledby="qbat-tab-stats-{{questionid}}" data-panel="stats" hidden>
         <h4 class="h6">{{#str}} usage, qbank_academictoolkit {{/str}}</h4>
         <p class="mb-3">{{usagelabel}}
-            {{#live}}<span class="badge text-bg-danger ms-1">{{#str}} liveattempts, qbank_academictoolkit, {{live}} {{/str}}</span>{{/live}}</p>
+            {{#live}}<span class="badge text-bg-danger ms-1">{{livelabel}}</span>{{/live}}</p>
         <h4 class="h6">{{#str}} itemstatistics, qbank_academictoolkit {{/str}}</h4>
         {{#hasstats}}
         <dl class="row small mb-3">
@@ -127,7 +127,7 @@
     {{#canapprove}}
     <div class="border-top pt-3 mt-3">
         <label class="form-label small" for="qbat-comment-{{questionid}}">{{#str}} reviewcomment, qbank_academictoolkit {{/str}}</label>
-        <textarea class="form-control form-control-sm mb-2" id="qbat-comment-{{questionid}}" rows="2" data-region="qbat-comment"></textarea>
+        <textarea class="form-control form-control-sm mb-2" id="qbat-comment-{{questionid}}" rows="2" maxlength="5000" data-region="qbat-comment"></textarea>
         <div class="d-flex flex-wrap gap-2">
             <button type="button" class="btn btn-success btn-sm" data-action="qbat-approve">{{#str}} approve, qbank_academictoolkit {{/str}} <kbd>Alt+A</kbd></button>
             <button type="button" class="btn btn-outline-secondary btn-sm" data-action="qbat-return">{{#str}} returnforrevision, qbank_academictoolkit {{/str}} <kbd>Alt+R</kbd></button>

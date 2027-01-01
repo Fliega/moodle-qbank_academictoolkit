@@ -34,7 +34,7 @@ require_once($CFG->libdir . '/questionlib.php');
  * Shared code of the question related external functions.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -199,6 +199,7 @@ class question_helper {
             'quizzes' => (int)$usage['quizzes'],
             'usagelabel' => toolkit::usage_label((int)$usage['quizzes']),
             'live' => (int)$usage['live'],
+            'livelabel' => toolkit::count_string('liveattempts', (int)$usage['live']),
             'hasstats' => (bool)$hasstats,
             'attempts' => $stats ? (int)$stats->attemptcount : 0,
             'facility' => $hasstats && $stats->facilityindex !== null ? format_float((float)$stats->facilityindex, 0) . ' %' : '',
@@ -239,7 +240,7 @@ class question_helper {
             'history' => new \core_external\external_multiple_structure(new \core_external\external_single_structure([
                 'decision' => new \core_external\external_value(PARAM_TEXT, 'Decision'),
                 'comment' => new \core_external\external_value(PARAM_RAW, 'Comment, plain text'),
-                'user' => new \core_external\external_value(PARAM_TEXT, 'Reviewer'),
+                'user' => new \core_external\external_value(PARAM_RAW, 'Reviewer, plain text'),
                 'time' => new \core_external\external_value(PARAM_TEXT, 'Formatted time'),
             ])),
             'editurl' => new \core_external\external_value(PARAM_URL, 'Question editor URL, empty without permission'),
@@ -258,6 +259,7 @@ class question_helper {
             'quizzes' => new \core_external\external_value(PARAM_INT, 'Quizzes using the question'),
             'usagelabel' => new \core_external\external_value(PARAM_TEXT, 'Formatted usage'),
             'live' => new \core_external\external_value(PARAM_INT, 'Open attempts'),
+            'livelabel' => new \core_external\external_value(PARAM_TEXT, 'Formatted open attempts'),
             'hasstats' => new \core_external\external_value(PARAM_BOOL, 'Item statistics available'),
             'attempts' => new \core_external\external_value(PARAM_INT, 'Attempts behind the statistics'),
             'facility' => new \core_external\external_value(PARAM_TEXT, 'Formatted facility'),

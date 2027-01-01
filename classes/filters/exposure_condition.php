@@ -20,7 +20,7 @@ namespace qbank_academictoolkit\filters;
  * Filter by exposure state: in cool-down, never used, over-exposed or in need of triage.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

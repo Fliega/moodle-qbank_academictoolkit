@@ -37,7 +37,7 @@ require_once($CFG->dirroot . '/mod/quiz/locallib.php');
  * rule is not offered to the next.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -70,8 +70,10 @@ class blueprint_assembler {
             )];
         }
         $default = (int)profile_manager::get_profile($bankcontext)->thresholds['cooldown_days'];
-        foreach (array_values($rules) as $i => $rule) {
+        // Each rule costs queries, so the surplus is not looked at.
+        foreach (array_slice(array_values($rules), 0, self::MAX_RULES) as $i => $rule) {
             $rule = (array)$rule;
+            $rule = array_filter($rule, 'is_scalar') + ['bloomlevels' => $rule['bloomlevels'] ?? []];
             $categoryid = (int)($rule['categoryid'] ?? 0);
             if ($categoryid && !$DB->record_exists('question_categories', ['id' => $categoryid, 'contextid' => $bankcontext->id])) {
                 $errors[] = ['rule' => $i, 'field' => 'categoryid', 'message' => get_string(
@@ -104,7 +106,7 @@ class blueprint_assembler {
                 toolkit::BLOOM_LEVELS
             ));
             $clean[] = [
-                'label' => \core_text::substr(clean_param((string)($rule['label'] ?? ''), PARAM_TEXT), 0, 100),
+                'label' => toolkit::clean_name((string)($rule['label'] ?? ''), 100),
                 'categoryid' => $categoryid,
                 'subcategories' => !empty($rule['subcategories']),
                 'outcomecode' => toolkit::clean_outcome_code((string)($rule['outcomecode'] ?? '')),
@@ -260,6 +262,10 @@ class blueprint_assembler {
         $quizcontext = $quizobj->get_context();
         require_capability('mod/quiz:manage', $quizcontext);
         require_capability('moodle/question:useall', $bankcontext);
+        if (!can_access_course($quizobj->get_course(), null, '', true)) {
+            // A suspended enrolment leaves the role of the teacher in place.
+            throw new \moodle_exception('errorquizaccess', toolkit::COMPONENT);
+        }
         if (quiz_has_attempts($quiz->id)) {
             throw new \moodle_exception('errorquizhasattempts', toolkit::COMPONENT);
         }
@@ -331,13 +337,13 @@ class blueprint_assembler {
      */
     public static function save(\context $bankcontext, int $id, string $name, array $rules): int {
         global $DB;
-        $name = trim(clean_param($name, PARAM_TEXT));
+        $name = toolkit::clean_name($name);
         if ($name === '') {
             throw new \moodle_exception('errorblueprintname', toolkit::COMPONENT);
         }
         $record = (object)[
             'contextid' => $bankcontext->id,
-            'name' => \core_text::substr($name, 0, 255),
+            'name' => $name,
             'rulesjson' => json_encode(array_values($rules)),
             'usermodified' => toolkit::actor(),
             'timemodified' => time(),
@@ -356,7 +362,7 @@ class blueprint_assembler {
     }
 
     /**
-     * Delete a blueprint.
+     * Delete a blueprint. A second click finds nothing any more, which is no fault.
      *
      * @param \context $bankcontext
      * @param int $id
@@ -365,10 +371,14 @@ class blueprint_assembler {
         global $DB;
         $record = $DB->get_record(
             'qbank_academictoolkit_blueprints',
-            ['id' => $id, 'contextid' => $bankcontext->id],
-            '*',
-            MUST_EXIST
+            ['id' => $id]
         );
+        if (!$record) {
+            return;
+        }
+        if ((int)$record->contextid !== (int)$bankcontext->id) {
+            throw new \moodle_exception('errorblueprintbank', toolkit::COMPONENT);
+        }
         $DB->delete_records('qbank_academictoolkit_blueprints', ['id' => $id]);
         $event = blueprint_deleted::create(['context' => $bankcontext, 'objectid' => $id]);
         $event->add_record_snapshot('qbank_academictoolkit_blueprints', $record);

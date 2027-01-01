@@ -19,14 +19,14 @@
  * Keys while the drawer is open: J next item, K previous item, Alt+A approve, Alt+R return, Esc close.
  *
  * @module     qbank_academictoolkit/inspector_drawer
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 import {getLintReport, quickfixAltText, reviewItem, setClassification} from './repository';
+import {tell} from './request';
 import Templates from 'core/templates';
-import Notification from 'core/notification';
 import Pending from 'core/pending';
 import {add as addToast} from 'core/toast';
 import {getString} from 'core/str';
@@ -39,9 +39,18 @@ const SELECTORS = {
 
 let drawer = null;
 let current = null;
+/** @type {number|null} Question that was asked for last; its report may still be on the way. */
+let wanted = null;
 let opener = null;
+let openerid = 0;
+/** @type {Promise} Changes of outcome and level one after the other: the last click has to be the last one on the server. */
+let queue = Promise.resolve();
+let changes = 0;
+/** @type {Map<string, string>} What somebody has typed and not sent, by the id of the field, which holds the question. */
+const drafts = new Map();
 let activeTab = 'audit';
 let deciding = false;
+let fixing = false;
 
 /**
  * Create the drawer element once.
@@ -49,6 +58,10 @@ let deciding = false;
  * @returns {HTMLElement}
  */
 const getDrawer = async() => {
+    const [label, closelabel] = await Promise.all([
+        getString('inspector', 'qbank_academictoolkit'),
+        getString('closebuttontitle', 'core'),
+    ]);
     if (drawer) {
         return drawer;
     }
@@ -56,13 +69,13 @@ const getDrawer = async() => {
     drawer.className = 'qbat-drawer shadow';
     drawer.setAttribute('role', 'dialog');
     drawer.setAttribute('aria-modal', 'false');
-    drawer.setAttribute('aria-label', await getString('inspector', 'qbank_academictoolkit'));
+    drawer.setAttribute('aria-label', label);
     drawer.tabIndex = -1;
     drawer.hidden = true;
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'btn-close qbat-drawer-close';
-    close.setAttribute('aria-label', await getString('closebuttontitle', 'core'));
+    close.setAttribute('aria-label', closelabel);
     close.addEventListener('click', () => closeDrawer());
     const body = document.createElement('div');
     body.className = 'qbat-drawer-body';
@@ -75,6 +88,11 @@ const getDrawer = async() => {
         const select = e.target.closest('[data-action="qbat-set-outcome"]');
         if (select) {
             classify(select.value, null);
+        }
+    });
+    drawer.addEventListener('input', (e) => {
+        if (e.target.matches('textarea, input[type="text"]')) {
+            drafts.set(e.target.id, e.target.value);
         }
     });
     drawer.addEventListener('keydown', onTabKey);
@@ -96,13 +114,29 @@ const pageItems = () => [...document.querySelectorAll(SELECTORS.badge)]
  * @param {Object} report
  */
 const showReport = async(report) => {
+    updateBadges(report);
     const items = pageItems();
     const pos = items.indexOf(report.questionid);
     report.position = pos >= 0 ? `${pos + 1} / ${items.length}` : '';
     const html = await Promise.resolve(Templates.render('qbank_academictoolkit/inspector', report));
+    if (wanted !== report.questionid) {
+        // Somebody has gone on to another question or closed the drawer.
+        return;
+    }
     drawer.querySelector('.qbat-drawer-body').innerHTML = html;
     current = report;
+    drawer.querySelectorAll('textarea, input[type="text"]').forEach((field) => {
+        field.value = drafts.get(field.id) ?? '';
+    });
     selectTab(activeTab, false);
+};
+
+/**
+ * Show the result of a question in the list as well.
+ *
+ * @param {Object} report
+ */
+const updateBadges = (report) => {
     document.querySelectorAll(`${SELECTORS.badge}[data-questionid="${report.questionid}"]`).forEach(async(badge) => {
         const newbadge = await Promise.resolve(Templates.render('qbank_academictoolkit/lint_badge', {
             questionid: report.questionid, label: report.badgelabel, style: report.badgestyle, status: report.lintstatus,
@@ -139,19 +173,32 @@ const selectTab = (name, focus) => {
  * @param {String|null} outcomecode null keeps the outcome
  * @param {Number|null} bloomlevel null keeps the level
  */
-const classify = async(outcomecode, bloomlevel) => {
+const classify = (outcomecode, bloomlevel) => {
     if (!current?.canclassify) {
         return;
     }
     const pending = new Pending('qbank_academictoolkit/inspector:classify');
-    try {
-        await showReport(await setClassification(current.questionid, outcomecode, bloomlevel));
-        addToast(await getString('classified', 'qbank_academictoolkit'));
-    } catch (error) {
-        Notification.exception(error);
-    } finally {
-        pending.resolve();
-    }
+    const {questionid} = current;
+    const earlier = queue;
+    const change = ++changes;
+    queue = (async() => {
+        await earlier;
+        try {
+            const report = await setClassification(questionid, outcomecode, bloomlevel);
+            if (change === changes) {
+                await showReport(report);
+            }
+            addToast(await getString('classified', 'qbank_academictoolkit'));
+        } catch (error) {
+            if (change === changes && current?.questionid === questionid) {
+                // The list shows the choice that was not saved.
+                await showReport(current);
+            }
+            tell(error);
+        } finally {
+            pending.resolve();
+        }
+    })();
 };
 
 /**
@@ -161,16 +208,30 @@ const classify = async(outcomecode, bloomlevel) => {
  */
 const openFor = async(questionid) => {
     const pending = new Pending('qbank_academictoolkit/inspector:open');
+    wanted = questionid;
+    // No decision may hit the previous question while the next one is loading.
+    current = null;
     try {
         await getDrawer();
+        if (wanted !== questionid) {
+            return;
+        }
         drawer.hidden = false;
         document.body.classList.add('qbat-drawer-open');
         drawer.querySelector('.qbat-drawer-body').textContent = await getString('loading', 'core');
-        await showReport(await getLintReport(questionid));
-        drawer.focus();
+        const report = await getLintReport(questionid);
+        if (wanted !== questionid) {
+            return;
+        }
+        await showReport(report);
+        if (wanted === questionid) {
+            drawer.focus();
+        }
     } catch (error) {
-        closeDrawer();
-        Notification.exception(error);
+        if (wanted === questionid) {
+            closeDrawer();
+            tell(error);
+        }
     } finally {
         pending.resolve();
     }
@@ -186,7 +247,10 @@ const closeDrawer = () => {
     drawer.hidden = true;
     document.body.classList.remove('qbat-drawer-open');
     current = null;
-    (opener?.isConnected ? opener : document.querySelector(SELECTORS.badge))?.focus();
+    wanted = null;
+    // The badge of the question is a new element as soon as its result was updated.
+    (opener?.isConnected ? opener : document.querySelector(`${SELECTORS.badge}[data-questionid="${openerid}"]`)
+        ?? document.querySelector(SELECTORS.badge))?.focus();
 };
 
 /**
@@ -196,10 +260,10 @@ const closeDrawer = () => {
  */
 const move = (step) => {
     const items = pageItems();
-    if (!current || !items.length) {
+    if (!wanted || !items.length) {
         return;
     }
-    const pos = items.indexOf(current.questionid);
+    const pos = items.indexOf(wanted);
     const next = items[(pos + step + items.length) % items.length];
     openFor(next);
 };
@@ -223,13 +287,17 @@ const decide = async(decision) => {
     }
     const pending = new Pending('qbank_academictoolkit/inspector:decide');
     deciding = true;
+    const {questionid} = current;
     try {
-        const report = await reviewItem(current.questionid, decision, comment);
+        const report = await reviewItem(questionid, decision, comment);
+        drafts.delete(`qbat-comment-${questionid}`);
         await showReport(report);
         addToast(await getString(decision === 'approve' ? 'approved' : 'returned', 'qbank_academictoolkit'));
-        move(1);
+        if (wanted === questionid) {
+            move(1);
+        }
     } catch (error) {
-        Notification.exception(error);
+        tell(error);
     } finally {
         deciding = false;
         pending.resolve();
@@ -247,6 +315,9 @@ const onSubmit = async(e) => {
         return;
     }
     e.preventDefault();
+    if (fixing) {
+        return;
+    }
     const input = form.querySelector('input[name="alttext"]');
     if (!input.value.trim()) {
         input.classList.add('is-invalid');
@@ -255,13 +326,16 @@ const onSubmit = async(e) => {
         return;
     }
     const pending = new Pending('qbank_academictoolkit/inspector:fix');
+    fixing = true;
     try {
         const report = await quickfixAltText(current.questionid, parseInt(form.dataset.index, 10), input.value.trim());
+        drafts.delete(input.id);
         await showReport(report);
         addToast(await getString('fixapplied', 'qbank_academictoolkit'));
     } catch (error) {
-        Notification.exception(error);
+        tell(error);
     } finally {
+        fixing = false;
         pending.resolve();
     }
 };
@@ -350,7 +424,8 @@ export const init = () => {
         if (trigger && !(drawer && drawer.contains(trigger))) {
             e.preventDefault();
             opener = trigger;
-            openFor(parseInt(trigger.dataset.questionid, 10));
+            openerid = parseInt(trigger.dataset.questionid, 10);
+            openFor(openerid);
         }
     });
     document.addEventListener('keydown', onKey);

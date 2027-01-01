@@ -33,6 +33,13 @@ vendor/bin/phpunit --testsuite qbank_academictoolkit_testsuite
 php admin/tool/behat/cli/run.php --tags=@qbank_academictoolkit
 ```
 
+The tests for the JavaScript in `amd/src` need neither Moodle nor a browser, only Node.js 22.15 or later. From the folder of the
+plugin:
+
+```bash
+node --test 'tests/js/*.test.mjs'
+```
+
 The [test plan](docs/TEST_PLAN.md) lists the cases to try by hand and the script that creates the test data. A fix or a new
 feature adds or changes a case there.
 

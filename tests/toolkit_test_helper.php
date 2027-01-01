@@ -20,7 +20,7 @@ namespace qbank_academictoolkit;
  * Shared setup for the toolkit tests: a course with a question bank and questions.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

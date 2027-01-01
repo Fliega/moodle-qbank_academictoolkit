@@ -18,7 +18,7 @@
  * Site administration: institutional policy presets and category assignments.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -28,6 +28,7 @@ require_once($CFG->libdir . '/adminlib.php');
 
 use qbank_academictoolkit\form\policy_assign_form;
 use qbank_academictoolkit\form\policy_form;
+use qbank_academictoolkit\local\toolkit;
 use qbank_academictoolkit\manager\policy_manager;
 use qbank_academictoolkit\manager\profile_manager;
 
@@ -48,7 +49,7 @@ if ($action === 'unassign' && confirm_sesskey()) {
 $policies = policy_manager::get_policies();
 $editform = null;
 if ($action === 'edit') {
-    $editform = new policy_form(new moodle_url($url, ['action' => 'edit']));
+    $editform = new policy_form((new moodle_url($url, ['action' => 'edit'] + ($id ? ['id' => $id] : [])))->out(false));
     if ($editform->is_cancelled()) {
         redirect($url);
     } else if ($data = $editform->get_data()) {
@@ -66,8 +67,8 @@ if ($action === 'edit') {
     }
 }
 
-$menu = array_map(fn($p) => format_string($p->name), $policies);
-$assignform = new policy_assign_form($url, ['policies' => $menu]);
+$menu = array_map(fn($p) => s(toolkit::plain_name($p->name)), $policies);
+$assignform = new policy_assign_form($url->out(false), ['policies' => $menu]);
 if ($data = $assignform->get_data()) {
     policy_manager::assign((int)$data->categoryid, (int)$data->policyid, !empty($data->locked));
     redirect($url, get_string('policyassigned', 'qbank_academictoolkit'), null, \core\output\notification::NOTIFY_SUCCESS);
@@ -91,7 +92,7 @@ $rows = [];
 foreach ($policies as $policy) {
     $rows[] = [
         'id' => $policy->id,
-        'name' => format_string($policy->name, true, ['escape' => false]),
+        'name' => toolkit::plain_name($policy->name),
         'purpose' => $policy->purpose ? get_string('purpose_' . $policy->purpose, 'qbank_academictoolkit') : '',
         'summary' => implode(', ', array_map(fn($k, $v) => get_string('setting_' . $k, 'qbank_academictoolkit') . ': ' .
             (is_bool($v) ? ($v ? get_string('yes') : get_string('no')) : $v), array_keys($policy->config), $policy->config)),
@@ -103,7 +104,7 @@ $assignments = [];
 foreach (policy_manager::get_assignments() as $assignment) {
     $assignments[] = [
         'category' => format_string($assignment->categoryname, true, ['escape' => false]),
-        'policy' => format_string($assignment->policyname, true, ['escape' => false]),
+        'policy' => toolkit::plain_name($assignment->policyname),
         'locked' => (bool)$assignment->locked,
         'unassignurl' => (new moodle_url($url, ['action' => 'unassign', 'categoryid' => $assignment->coursecategoryid,
             'sesskey' => sesskey()]))->out(false),

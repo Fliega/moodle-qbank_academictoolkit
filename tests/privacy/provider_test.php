@@ -35,7 +35,7 @@ require_once($CFG->dirroot . '/question/bank/academictoolkit/tests/toolkit_test_
  * Privacy provider tests.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \qbank_academictoolkit\privacy\provider

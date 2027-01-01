@@ -25,7 +25,7 @@ use qbank_academictoolkit\manager\usage_radar;
  * Counts for the whole page come from one grouped query (cached for a minute).
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -67,7 +67,7 @@ class usage_radar_column extends toolkit_column_base {
             'usagelabel' => toolkit::usage_label((int)$usage['quizzes']),
             'used' => $usage['quizzes'] > 0,
             'live' => $usage['live'] > 0,
-            'liveattempts' => $usage['live'],
+            'livetitle' => toolkit::count_string('liveexamtitle', (int)$usage['live']),
         ]);
     }
 }

@@ -20,7 +20,7 @@ namespace qbank_academictoolkit\local;
  * Shared constants and small helpers.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -139,6 +139,39 @@ final class toolkit {
         $result = str_replace($mark, '<', $clean($text));
         // Removing one tag can leave another one, as in "<<b>i>".
         return preg_match('~<[/!?]?[a-z][^<>]*>~i', $result) ? $clean($result) : $result;
+    }
+
+    /**
+     * Clean the name of a blueprint, a rule or a policy.
+     *
+     * @param string $name
+     * @param int $length longest name
+     * @return string
+     */
+    public static function clean_name(string $name, int $length = 255): string {
+        $name = self::keep_less_than($name, fn(string $text): string => clean_param($text, PARAM_TEXT));
+        return \core_text::substr(trim($name), 0, $length);
+    }
+
+    /**
+     * Name of a blueprint or a policy as plain text, with the filters of the site.
+     *
+     * @param string $name
+     * @return string
+     */
+    public static function plain_name(string $name): string {
+        return self::keep_less_than($name, fn(string $text): string => format_string($text, true, ['escape' => false]));
+    }
+
+    /**
+     * A message with a number, which has a text of its own for one.
+     *
+     * @param string $key text for several; the text for one has the same key with a "1" at the end
+     * @param int $count
+     * @return string
+     */
+    public static function count_string(string $key, int $count): string {
+        return get_string($count === 1 ? $key . '1' : $key, self::COMPONENT, $count);
     }
 
     /**

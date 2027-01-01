@@ -18,7 +18,7 @@
  * Department readiness dashboard for a course category.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -26,14 +26,16 @@
 require_once(__DIR__ . '/../../../config.php');
 
 use qbank_academictoolkit\event\rollup_viewed;
+use qbank_academictoolkit\local\toolkit;
 use qbank_academictoolkit\manager\rollup_manager;
 
 $categoryid = required_param('categoryid', PARAM_INT);
 $onlybelow = optional_param('below', 0, PARAM_BOOL);
+
+// First of all: after an ended login, a category that is hidden from visitors would show an error instead of the login page.
+require_login();
 $category = core_course_category::get($categoryid);
 $context = context_coursecat::instance($categoryid);
-
-require_login();
 \core_question\local\bank\helper::require_plugin_enabled('qbank_academictoolkit');
 require_capability('qbank/academictoolkit:viewdepartmentrollup', $context);
 
@@ -55,10 +57,11 @@ if (optional_param('remind', 0, PARAM_BOOL) && confirm_sesskey()) {
             \core\output\notification::NOTIFY_WARNING
         );
     }
-    $sent = rollup_manager::send_reminders($context, $courseids, optional_param('note', '', PARAM_RAW_TRIMMED));
+    $note = core_text::substr(optional_param('note', '', PARAM_RAW_TRIMMED), 0, 1000);
+    $sent = rollup_manager::send_reminders($context, $courseids, $note);
     redirect(
         $url,
-        get_string('remindersent', 'qbank_academictoolkit', $sent),
+        toolkit::count_string('remindersent', $sent),
         null,
         \core\output\notification::NOTIFY_SUCCESS
     );

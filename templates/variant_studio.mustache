@@ -19,13 +19,13 @@
 
     Variant Studio: parameter grid with paste support and live preview.
 
-    Copyright 2026 Fliega {@link https://github.com/Fliega}
+    Copyright 2026 Fliega {@link http://fliega.com}
     Author Fliega
 
     Example context (json):
-    {"name": "Ohm law", "questiontext": "<p>R = 10 Ohm</p>", "tokens": [{"name": "r"}], "hastokens": true, "tokensjson": "[\"r\"]", "answers": [{"text": "10 A", "correct": true}], "hasanswers": true, "targetcategory": "Variants - Ohm law", "maxrows": 100, "actionurl": "#", "sesskey": "x", "cancelurl": "#", "editurl": "#"}
+    {"name": "Ohm law", "questiontext": "<p>R = 10 Ohm</p>", "tokens": [{"name": "r"}], "hastokens": true, "tokensjson": "[\"r\"]", "answers": [{"text": "10 A", "correct": true}], "hasanswers": true, "targetcategory": "Variants - Ohm law", "maxrows": 100, "draftjson": "[]", "actionurl": "#", "sesskey": "x", "cancelurl": "#", "editurl": "#"}
 }}
-<div id="qbat-variant-studio" class="qbat-studio" data-tokens="{{tokensjson}}" data-maxrows="{{maxrows}}">
+<div id="qbat-variant-studio" class="qbat-studio" data-tokens="{{tokensjson}}" data-maxrows="{{maxrows}}" data-draft="{{draftjson}}">
     {{^hastokens}}
     <div class="alert alert-info">{{#str}} variantnotokenshelp, qbank_academictoolkit {{/str}}
         <a href="{{editurl}}" class="alert-link">{{#str}} editquestion, question {{/str}}</a></div>

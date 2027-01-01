@@ -28,7 +28,7 @@ use qbank_academictoolkit\local\toolkit;
  * administrator) wins over the bank's own settings.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -127,6 +127,33 @@ class profile_manager {
             }
         }
         return $clean;
+    }
+
+    /**
+     * Problems of threshold values that somebody has typed.
+     *
+     * @param array $data form data
+     * @return array key => message
+     */
+    public static function threshold_errors(array $data): array {
+        $errors = [];
+        $ranges = ['min_discrimination' => [-1, 1], 'critical_discrimination' => [-1, 1], 'facility_low' => [0, 100],
+            'facility_high' => [0, 100], 'cooldown_days' => [0, 3650], 'max_exposure' => [0, 1000], 'lo_target' => [0, 1000]];
+        foreach ($ranges as $key => [$min, $max]) {
+            if (isset($data[$key]) && ($data[$key] < $min || $data[$key] > $max)) {
+                $errors[$key] = get_string('errorrange', toolkit::COMPONENT, ['min' => $min, 'max' => $max]);
+            }
+        }
+        if (isset($data['facility_low'], $data['facility_high']) && $data['facility_low'] >= $data['facility_high']) {
+            $errors['facility_high'] = get_string('errorfacilityorder', toolkit::COMPONENT);
+        }
+        if (
+            isset($data['critical_discrimination'], $data['min_discrimination'])
+                && $data['critical_discrimination'] > $data['min_discrimination']
+        ) {
+            $errors['critical_discrimination'] = get_string('errorcriticalorder', toolkit::COMPONENT);
+        }
+        return $errors;
     }
 
     /**

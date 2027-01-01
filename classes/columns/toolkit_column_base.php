@@ -26,7 +26,7 @@ use qbank_academictoolkit\manager\profile_manager;
  * LEFT JOINs on the main question query: no extra query per row or per page.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

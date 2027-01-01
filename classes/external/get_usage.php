@@ -21,13 +21,14 @@ use core_external\external_function_parameters;
 use core_external\external_multiple_structure;
 use core_external\external_single_structure;
 use core_external\external_value;
+use qbank_academictoolkit\local\toolkit;
 use qbank_academictoolkit\manager\usage_radar;
 
 /**
  * Quizzes that use a question, with exam window and open attempts.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -61,7 +62,7 @@ class get_usage extends external_api {
                 ($quiz['timeclose'] ? userdate($quiz['timeclose'], $format) : '–');
             unset($quiz['timeopen'], $quiz['timeclose']);
         }
-        return $details;
+        return $details + ['hiddenlabel' => toolkit::count_string('usagehidden', $details['hidden'])];
     }
 
     /**
@@ -80,6 +81,7 @@ class get_usage extends external_api {
                 'url' => new external_value(PARAM_URL, 'Quiz URL'),
             ])),
             'hidden' => new external_value(PARAM_INT, 'Quizzes the user cannot see'),
+            'hiddenlabel' => new external_value(PARAM_TEXT, 'Formatted number of these quizzes'),
         ]);
     }
 }

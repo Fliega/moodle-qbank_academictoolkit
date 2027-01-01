@@ -27,7 +27,7 @@ use qbank_academictoolkit\manager\profile_manager;
  * bank view and in any other place core builds question queries from filters.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

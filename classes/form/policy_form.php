@@ -28,7 +28,7 @@ require_once($CFG->libdir . '/formslib.php');
  * Create or edit an institutional policy preset.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -37,7 +37,7 @@ class policy_form extends \moodleform {
     protected function definition() {
         $mform = $this->_form;
         $mform->addElement('text', 'name', get_string('policyname', toolkit::COMPONENT), ['size' => 50]);
-        $mform->setType('name', PARAM_TEXT);
+        $mform->setType('name', PARAM_RAW_TRIMMED);
         $mform->addRule('name', null, 'required', null, 'client');
         $mform->addRule('name', null, 'maxlength', 255, 'client');
 
@@ -67,8 +67,8 @@ class policy_form extends \moodleform {
     #[\Override]
     public function validation($data, $files) {
         global $DB;
-        $errors = parent::validation($data, $files);
-        $name = trim($data['name'] ?? '');
+        $errors = profile_manager::threshold_errors($data) + parent::validation($data, $files);
+        $name = toolkit::clean_name($data['name'] ?? '');
         if ($name === '') {
             $errors['name'] = get_string('errorpolicyname', toolkit::COMPONENT);
         } else if (
@@ -79,9 +79,6 @@ class policy_form extends \moodleform {
             )
         ) {
             $errors['name'] = get_string('errorpolicyduplicate', toolkit::COMPONENT, s($name));
-        }
-        if (isset($data['facility_low'], $data['facility_high']) && $data['facility_low'] >= $data['facility_high']) {
-            $errors['facility_high'] = get_string('errorfacilityorder', toolkit::COMPONENT);
         }
         return $errors;
     }

@@ -19,11 +19,11 @@
 
     List of quizzes that use a question, rendered by JavaScript into a modal.
 
-    Copyright 2026 Fliega {@link https://github.com/Fliega}
+    Copyright 2026 Fliega {@link http://fliega.com}
     Author Fliega
 
     Example context (json):
-    {"quizzes": [{"cmid": 4, "name": "Midterm", "course": "STAT101", "window": "1 Dec - 2 Dec", "live": 3, "url": "#"}], "hidden": 1}
+    {"quizzes": [{"cmid": 4, "name": "Midterm", "course": "STAT101", "window": "1 Dec - 2 Dec", "live": 3, "url": "#"}], "hidden": 1, "hiddenlabel": "1 more quiz that you cannot open."}
 }}
 <div class="qbat-usage">
     {{#quizzes.0}}
@@ -39,6 +39,6 @@
         </tbody>
     </table>
     {{/quizzes.0}}
-    {{^quizzes.0}}<p>{{#str}} notused, qbank_academictoolkit {{/str}}</p>{{/quizzes.0}}
-    {{#hidden}}<p class="small text-body-secondary">{{#str}} usagehidden, qbank_academictoolkit, {{hidden}} {{/str}}</p>{{/hidden}}
+    {{^quizzes.0}}{{^hidden}}<p>{{#str}} notused, qbank_academictoolkit {{/str}}</p>{{/hidden}}{{/quizzes.0}}
+    {{#hidden}}<p class="small text-body-secondary">{{hiddenlabel}}</p>{{/hidden}}
 </div>

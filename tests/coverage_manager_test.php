@@ -30,7 +30,7 @@ require_once(__DIR__ . '/toolkit_test_helper.php');
  * Tests of outcome mapping, tag mirroring and the coverage matrix.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \qbank_academictoolkit\manager\coverage_manager

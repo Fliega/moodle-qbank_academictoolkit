@@ -25,7 +25,7 @@ use qbank_academictoolkit\manager\linter_engine;
  * Queued after install, after a purpose change and from the bank settings page.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

@@ -33,7 +33,7 @@ require_once($CFG->dirroot . '/question/bank/academictoolkit/tests/toolkit_test_
  * Toolkit data survives a course backup and restore.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \backup_qbank_academictoolkit_plugin
@@ -193,5 +193,30 @@ final class backup_restore_test extends \advanced_testcase {
                                      WHERE qc.contextid = ?", [$newbank->id]);
         $this->assertEquals(['one' => ['count' => 30, 'pct' => 30], 'uno' => ['count' => 20, 'pct' => 20],
             manager\psychometric_sync::OTHER => ['count' => 50, 'pct' => 50]], json_decode($json, true));
+    }
+
+    /**
+     * A backup file that was changed by hand brings no rules that the form would refuse, and no purpose that does not exist.
+     */
+    public function test_restore_checks_rules_and_purpose(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $this->create_bank();
+        $this->create_mc();
+        $id = $this->toolkit_generator()->create_blueprint(['contextid' => $this->bankcontext->id, 'name' => 'p<0.05 & more']);
+        $DB->set_field('qbank_academictoolkit_blueprints', 'rulesjson', json_encode(['text', ['count' => 999999, 'mark' => -5,
+            'label' => '<img src=x onerror=alert(1)>Part A', 'bloomlevels' => 'all',
+            'categoryid' => 'x', 'extra' => 1]]), ['id' => $id]);
+        \qbank_academictoolkit\manager\profile_manager::set_purpose($this->bankcontext, 'highstakes_exam');
+        $DB->set_field('qbank_academictoolkit_bank_profile', 'purpose', 'unheard_of', ['contextid' => $this->bankcontext->id]);
+
+        $context = $this->restored_bank($this->backup_and_restore(false));
+        $blueprints = array_values(\qbank_academictoolkit\manager\blueprint_assembler::get_blueprints($context));
+        $this->assertSame('p<0.05 & more', $blueprints[0]->name);
+        $this->assertSame(['', 'Part A'], array_column($blueprints[0]->rules, 'label'));
+        $this->assertSame([0, 200], array_column($blueprints[0]->rules, 'count'));
+        $this->assertArrayNotHasKey('extra', $blueprints[0]->rules[1]);
+        $this->assertSame('general', \qbank_academictoolkit\manager\profile_manager::get_profile($context)->purpose);
     }
 }

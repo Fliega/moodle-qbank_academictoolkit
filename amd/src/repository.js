@@ -17,7 +17,7 @@
  * Web service calls of the Academic Toolkit.
  *
  * @module     qbank_academictoolkit/repository
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -34,5 +34,7 @@ export const reviewItem = (questionid, decision, comment) =>
 export const getUsage = (questionid) => request('qbank_academictoolkit_get_usage', {questionid});
 export const setClassification = (questionid, outcomecode, bloomlevel) =>
     request('qbank_academictoolkit_set_classification', {questionid, outcomecode, bloomlevel});
+/** Fails when the session has ended or the server cannot be reached, before a form with input leaves the page. */
+export const checkSession = () => request('core_session_touch', {});
 export const getPoolDepth = (contextid, rules, quizcmid) =>
     request('qbank_academictoolkit_get_pool_depth', {contextid, rules: JSON.stringify(rules), quizcmid});

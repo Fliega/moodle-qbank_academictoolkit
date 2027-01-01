@@ -22,7 +22,7 @@
  * users or categories are mapped after all questions exist.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -270,11 +270,16 @@ class restore_qbank_academictoolkit_plugin extends restore_qbank_plugin {
             }
             $rules = (array)json_decode((string)$blueprint->rulesjson, true);
             foreach ($rules as &$rule) {
-                if (!empty($rule['categoryid'])) {
-                    $rule['categoryid'] = (int)($this->get_mappingid('question_category', $rule['categoryid']) ?: 0);
+                if (is_array($rule) && !empty($rule['categoryid'])) {
+                    $rule['categoryid'] = (int)($this->get_mappingid('question_category', (int)$rule['categoryid']) ?: 0);
                 }
             }
             unset($rule);
+            // A backup file can be changed by hand, so its rules are checked like those of a form.
+            [$rules] = \qbank_academictoolkit\manager\blueprint_assembler::clean_rules(
+                $rules,
+                \context::instance_by_id($contextid)
+            );
             $DB->update_record('qbank_academictoolkit_blueprints', (object)['id' => $id, 'contextid' => $contextid,
                 'rulesjson' => json_encode($rules)]);
             $contexts[$contextid] = true;

@@ -19,18 +19,18 @@
 
     Confirmation form of the toolkit bulk actions.
 
-    Copyright 2026 Fliega {@link https://github.com/Fliega}
+    Copyright 2026 Fliega {@link http://fliega.com}
     Author Fliega
 
     Example context (json):
-    {"action": "outcomes", "actionurl": "#", "returnurl": "/question/edit.php", "cancelurl": "#", "sesskey": "x", "selected": "1,2", "count": 2, "questions": [{"name": "Q1"}], "more": 0, "isoutcomes": true, "isreview": false, "isretire": false, "outcomes": [{"code": "LO-1", "description": "Describe"}], "blooms": [{"level": 1, "name": "Remember"}], "reviewers": [], "poolname": "Revision pool"}
+    {"action": "outcomes", "actionurl": "#", "returnurl": "/question/edit.php", "cancelurl": "#", "sesskey": "x", "selected": "1,2", "count": 2, "selectedlabel": "2 questions selected.", "questions": [{"name": "Q1"}], "more": 0, "isoutcomes": true, "isreview": false, "isretire": false, "outcomes": [{"code": "LO-1", "description": "Describe"}], "blooms": [{"level": 1, "name": "Remember"}], "reviewers": [], "poolname": "Revision pool"}
 }}
 <form method="post" action="{{actionurl}}" class="qbat-bulk qbat-panel">
     <input type="hidden" name="sesskey" value="{{sesskey}}">
     <input type="hidden" name="confirm" value="1">
     <input type="hidden" name="selected" value="{{selected}}">
     <input type="hidden" name="returnurl" value="{{returnurl}}">
-    <p>{{#str}} bulkselected, qbank_academictoolkit, {{count}} {{/str}}</p>
+    <p>{{selectedlabel}}</p>
     <ul class="small">{{#questions}}<li>{{name}}</li>{{/questions}}{{#more}}<li>{{#str}} andmore, qbank_academictoolkit, {{more}} {{/str}}</li>{{/more}}</ul>
     {{#isoutcomes}}
     <div class="form-check mb-2">

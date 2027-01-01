@@ -38,9 +38,10 @@ The script takes about half a minute. Delete the two courses and the people `qb_
 | One test | `vendor/bin/phpunit --filter test_gaps_of_a_cloze_question_are_not_counted` | no failures |
 | Browser tests | `php admin/tool/behat/cli/run.php --tags=@qbank_academictoolkit` | all scenarios pass |
 | Style | `moodle-plugin-ci phpcs --max-warnings 0 question/bank/academictoolkit` | no output |
-| JavaScript and styles | `npx grunt amd stylelint` in the plugin | no changes in `amd/build` |
+| JavaScript | `node --test 'tests/js/*.test.mjs'` in the folder of the plugin, Node.js 22.15 or later | fail 0 |
+| Coding style and build | `npx grunt amd stylelint gherkinlint` in the plugin | no changes in `amd/build` |
 
-Cases marked (automatic) are also covered by a unit or browser test.
+Cases marked (automatic) are also covered by a unit, browser or JavaScript test.
 
 ## Short round
 
@@ -67,10 +68,24 @@ Cases marked (automatic) are also covered by a unit or browser test.
   question of "Midterm" is used within the cool-down.
 - [ ] TP-25 Ask for more questions than the bank has. The rule is marked, and the hint says how many are missing.
 - [ ] TP-26 Recalculate the statistics of "Midterm" and run the task "sync psychometrics". Question 8 is flagged.
-- [ ] TP-27 Create 100 variants. A table with 101 rows is refused.
+- [ ] TP-27 Create 100 variants. A CSV file with 101 rows is refused, and the rows that are in the grid already stay. (refusal: automatic)
 - [ ] TP-28 Export the coverage as CSV and PDF. "p<0.05" and "A & B" are complete.
 - [ ] TP-29 Open the inspector for a question with an image that learners have attempted. It names the missing alternative text
   and offers no field for it. The web service `qbank_academictoolkit_quickfix_alt_text` refuses with the reason.
+
+- [ ] TP-59 Copy three rows from a spreadsheet in which one cell has two lines and one has quotes, such as `say "x"`, and paste them
+  into the Variant Studio. Three rows appear, each value in its own column. (automatic)
+- [ ] TP-60 Write a comment for the author, then choose another outcome, go to the next question with J and come back with K. The
+  comment is still there. Return the question: the field is empty afterwards. (automatic)
+- [ ] TP-61 Open "Q4" and press Alt+A, J and Alt+A quickly one after the other. "Q4" and the next question are approved, each once.
+  (automatic)
+- [ ] TP-62 Enter 1.5 as minimum discrimination and 120 as facility limit, in the settings of the bank and in a policy. Both are refused
+  at the field. (automatic)
+- [ ] TP-63 Name a policy and a blueprint "Retake p<0.05 & more". The name is complete in the lists, in the assembler and in the export
+  of personal data. (automatic)
+- [ ] TP-64 Retire, import, create and assign exactly one question. Each message says "1 question" or "1 variant". (variants: automatic)
+- [ ] TP-65 Open two tabs of the policy page and delete the same policy in both, or edit it in one and delete it in the other. No error
+  page appears, and what was edited is stored. (automatic)
 
 ## Rights per bank and category
 
@@ -94,11 +109,23 @@ Cases marked (automatic) are also covered by a unit or browser test.
 - [ ] TP-55 Assign a policy to a category and open the settings of a bank in another category. Move the course into the category,
   then the category of the course: the thresholds are those of the policy each time, without purging caches. (automatic)
 
+- [ ] TP-66 Use a question of the bank in a hidden quiz and in a quiz of a course that `qb_author` is not in. The list of quizzes of
+  the question names neither of them as `qb_author`, and says how many more there are. (automatic)
+- [ ] TP-67 Suspend `qb_author` in a second course with a quiz, and send the assembler with the number of this quiz. Refused.
+  (automatic)
+- [ ] TP-68 Delete a question that a quiz uses, so that it is only hidden, and approve it from a tab opened before. The message says that
+  the question was deleted. (automatic)
+- [ ] TP-69 Change a backup file by hand: an unknown purpose, a rule with a category that is not a number, 500 rules. The course is
+  restored, and only valid rules are in the blueprint. (automatic)
+- [ ] TP-70 Open the readiness page of a hidden course category without a login. The login page appears, then the readiness page.
+  (automatic)
+
 ## Failures
 
 - [ ] TP-40 Name a blueprint, end the session in a second tab, then change a rule. A message appears, name and rules stay.
   (automatic)
-- [ ] TP-41 Switch the network off and open the inspector. It closes with a message.
+- [ ] TP-41 Load the question list, switch the network off and open the inspector. It closes with a message, also when it is the first
+  message since the page was loaded. (automatic)
 - [ ] TP-42 Slow the network down to 8 seconds per request and change a rule three times. The figures belong to the last
   change.
 - [ ] TP-43 Click *Save* of a blueprint twice. One blueprint is stored.
@@ -110,6 +137,17 @@ Cases marked (automatic) are also covered by a unit or browser test.
   has arrived, and one more click saves the blueprint. (automatic)
 - [ ] TP-44 Upload a file that is not GIFT or XML. The message says so, nothing is imported.
 - [ ] TP-45 Delete a category that a saved blueprint uses. The blueprint opens and marks the rule.
+- [ ] TP-71 Fill in the settings of a bank, a policy and the import form, end the session in a second tab and send the form. After the login
+  the same form appears, not an error. (automatic)
+- [ ] TP-72 Fill two rows in the Variant Studio, end the session and click *Create 2 variants*. A message appears and the rows stay. Log in
+  again in another tab, come back and click again: two variants. (automatic)
+- [ ] TP-73 Write a review comment, end the session, click *Return*. The comment stays. Log in again in another tab and click again: the
+  comment is once in the history. With another person logged in, nothing is sent. (automatic)
+- [ ] TP-74 Switch the network off and tick *Expand all* in a list of 100 questions. One message appears, not 100. (automatic)
+- [ ] TP-75 Change the purpose of the bank twice with two quick clicks on a slow connection. The second one is shown and is still set
+  after loading the page again. (automatic)
+- [ ] TP-76 Stop cron for a day, retire a question over the exposure limit, and start "semester hygiene" twice. Authors get each flagged
+  question in one message only. (automatic)
 - [ ] TP-46 Disable the plugin under *Manage question bank plugins*. The question bank works without its columns.
 
 ## Copies and deletion

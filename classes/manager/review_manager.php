@@ -34,7 +34,7 @@ require_once($CFG->libdir . '/questionlib.php');
  * meaningful without this plugin.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -43,6 +43,28 @@ class review_manager {
     public const DECISION_APPROVED = 'approved';
     /** @var string Returned decision. */
     public const DECISION_RETURNED = 'returned';
+    /** @var int Longest comment, in characters. */
+    public const MAX_COMMENT = 5000;
+
+    /**
+     * Refuse decisions about deleted questions, and comments without an end.
+     *
+     * Moodle keeps a deleted question with the status "hidden" while a quiz uses it. A decision would bring it back to the bank.
+     *
+     * @param \stdClass $question
+     * @param string $comment
+     */
+    protected static function require_reviewable(\stdClass $question, string $comment): void {
+        global $DB;
+        // Not from the question data: Moodle keeps them in a cache when it hides a question.
+        $status = $DB->get_field('question_versions', 'status', ['questionid' => $question->id]);
+        if ($status === question_version_status::QUESTION_STATUS_HIDDEN) {
+            throw new \moodle_exception('errorquestiondeleted', toolkit::COMPONENT);
+        }
+        if (\core_text::strlen($comment) > self::MAX_COMMENT) {
+            throw new \moodle_exception('errorcommenttoolong', toolkit::COMPONENT, '', self::MAX_COMMENT);
+        }
+    }
 
     /**
      * Approve a draft: lint must not block it, then the version becomes ready.
@@ -55,6 +77,7 @@ class review_manager {
     public static function approve(int $questionid, string $comment = ''): \stdClass {
         global $DB;
         $question = \question_bank::load_question_data($questionid);
+        self::require_reviewable($question, $comment);
         $context = \context::instance_by_id((int)$question->contextid);
         $meta = linter_engine::lint_and_store($questionid);
         $thresholds = profile_manager::get_profile($context)->thresholds;
@@ -94,6 +117,7 @@ class review_manager {
             throw new \moodle_exception('errorcommentrequired', toolkit::COMPONENT);
         }
         $question = \question_bank::load_question_data($questionid);
+        self::require_reviewable($question, $comment);
         $context = \context::instance_by_id((int)$question->contextid);
         $DB->set_field(
             'question_versions',

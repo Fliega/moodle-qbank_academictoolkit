@@ -27,7 +27,7 @@ use qbank_academictoolkit\manager\entry_meta;
  * Set the learning outcome and/or Bloom level of one question from the inspector.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

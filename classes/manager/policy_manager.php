@@ -26,7 +26,7 @@ use qbank_academictoolkit\local\toolkit;
  * Institutional policy presets and their assignment to course categories.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -54,7 +54,7 @@ class policy_manager {
      */
     public static function save_policy(\stdClass $data): int {
         global $DB;
-        $name = trim(clean_param($data->name ?? '', PARAM_TEXT));
+        $name = toolkit::clean_name((string)($data->name ?? ''));
         if ($name === '') {
             throw new \moodle_exception('errorpolicyname', toolkit::COMPONENT);
         }
@@ -78,7 +78,8 @@ class policy_manager {
             'usermodified' => toolkit::actor(),
             'timemodified' => time(),
         ];
-        if (!empty($data->id)) {
+        // A policy that somebody else has deleted meanwhile is stored as a new one.
+        if (!empty($data->id) && $DB->record_exists('qbank_academictoolkit_policy', ['id' => (int)$data->id])) {
             $record->id = (int)$data->id;
             $DB->update_record('qbank_academictoolkit_policy', $record);
             profile_manager::purge_all();
@@ -92,13 +93,16 @@ class policy_manager {
     }
 
     /**
-     * Delete a preset and its category assignments.
+     * Delete a preset and its category assignments. A second click finds nothing any more, which is no fault.
      *
      * @param int $id
      */
     public static function delete_policy(int $id): void {
         global $DB;
-        $record = $DB->get_record('qbank_academictoolkit_policy', ['id' => $id], '*', MUST_EXIST);
+        $record = $DB->get_record('qbank_academictoolkit_policy', ['id' => $id]);
+        if (!$record) {
+            return;
+        }
         $transaction = $DB->start_delegated_transaction();
         $DB->delete_records('qbank_academictoolkit_policy_cat', ['policyid' => $id]);
         $DB->delete_records('qbank_academictoolkit_policy', ['id' => $id]);

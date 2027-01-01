@@ -23,6 +23,7 @@ use core_privacy\local\request\contextlist;
 use core_privacy\local\request\transform;
 use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
+use qbank_academictoolkit\local\toolkit;
 
 /**
  * Privacy provider.
@@ -32,7 +33,7 @@ use core_privacy\local\request\writer;
  * profiles, blueprints and policies, and one user preference.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -171,7 +172,7 @@ class provider implements
                     $DB->get_records_sql($sql, ['contextid' => $context->id, 'userid' => $userid])
                 ));
                 $blueprints = array_values(array_map(
-                    fn($b) => ['name' => format_string($b->name),
+                    fn($b) => ['name' => toolkit::plain_name($b->name),
                     'timemodified' => transform::datetime($b->timemodified)],
                     $DB->get_records('qbank_academictoolkit_blueprints', ['contextid' => $context->id, 'usermodified' => $userid])
                 ));
@@ -190,7 +191,7 @@ class provider implements
                 }
             } else if ($context->contextlevel == CONTEXT_SYSTEM) {
                 $policies = array_values(array_map(
-                    fn($p) => ['name' => format_string($p->name),
+                    fn($p) => ['name' => toolkit::plain_name($p->name),
                     'timemodified' => transform::datetime($p->timemodified)],
                     $DB->get_records('qbank_academictoolkit_policy', ['usermodified' => $userid])
                 ));

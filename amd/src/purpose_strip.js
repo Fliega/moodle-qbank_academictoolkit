@@ -18,15 +18,15 @@
  * the columns, badges and actions of the features it enables.
  *
  * @module     qbank_academictoolkit/purpose_strip
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 import {setBankPurpose} from './repository';
+import {tell} from './request';
 import {getString} from 'core/str';
 import {add as addToast} from 'core/toast';
-import Notification from 'core/notification';
 import Pending from 'core/pending';
 import {setUserPreference} from 'core_user/repository';
 
@@ -35,6 +35,11 @@ const SELECTORS = {
     purpose: '[data-action="qbat-set-purpose"]',
     expandAll: '[data-action="qbat-expand-all"]',
 };
+
+/** @type {Promise} The changes one after the other: the last click has to be the last one on the server. */
+let queue = Promise.resolve();
+let clicks = 0;
+let saved = null;
 
 /**
  * Show the elements of active features and hide the others.
@@ -71,24 +76,34 @@ const markPurpose = (strip, purpose) => {
  * @param {HTMLElement} strip
  * @param {HTMLElement} button
  */
-const changePurpose = async(strip, button) => {
+const changePurpose = (strip, button) => {
     const pending = new Pending('qbank_academictoolkit/purpose_strip:change');
-    const previous = strip.querySelector(`${SELECTORS.purpose}[aria-checked="true"]`)?.dataset.purpose;
+    const click = ++clicks;
     const all = JSON.parse(strip.dataset.allfeatures || '[]');
+    saved ??= strip.querySelector(`${SELECTORS.purpose}[aria-checked="true"]`)?.dataset.purpose;
     markPurpose(strip, button.dataset.purpose);
-    try {
-        const result = await setBankPurpose(parseInt(strip.dataset.contextid, 10), button.dataset.purpose);
-        markPurpose(strip, result.purpose);
-        applyFeatures(all, result.features);
-        addToast(await getString('purposechanged', 'qbank_academictoolkit', button.textContent.trim()));
-    } catch (error) {
-        if (previous) {
-            markPurpose(strip, previous);
+    const before = queue;
+    queue = (async() => {
+        await before;
+        try {
+            const result = await setBankPurpose(parseInt(strip.dataset.contextid, 10), button.dataset.purpose);
+            saved = result.purpose;
+            if (click !== clicks) {
+                // Another purpose has been chosen meanwhile.
+                return;
+            }
+            markPurpose(strip, result.purpose);
+            applyFeatures(all, result.features);
+            addToast(await getString('purposechanged', 'qbank_academictoolkit', button.textContent.trim()));
+        } catch (error) {
+            if (click === clicks) {
+                markPurpose(strip, saved);
+            }
+            tell(error);
+        } finally {
+            pending.resolve();
         }
-        Notification.exception(error);
-    } finally {
-        pending.resolve();
-    }
+    })();
 };
 
 /**
@@ -113,7 +128,7 @@ export const init = () => {
             return;
         }
         document.dispatchEvent(new CustomEvent('qbat:expandall', {detail: {expand: toggle.checked}}));
-        setUserPreference('qbank_academictoolkit_expandall', toggle.checked ? 1 : 0).catch(Notification.exception);
+        setUserPreference('qbank_academictoolkit_expandall', toggle.checked ? 1 : 0).catch(tell);
     });
 
     const toggle = document.querySelector(SELECTORS.expandAll);

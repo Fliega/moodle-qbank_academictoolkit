@@ -30,7 +30,7 @@ use qbank_academictoolkit\manager\review_manager;
  * discrimination are reported to their authors, one message per author.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -72,6 +72,13 @@ class semester_hygiene_task extends \core\task\scheduled_task {
         }
 
         $now = time();
+        // A run that failed while it sent the messages has counted the quizzes already.
+        $flaggeduntil = get_config(toolkit::COMPONENT, 'lastflagged');
+        if ($flaggeduntil === false) {
+            // Versions up to 1.1.1 had one time for both.
+            $flaggeduntil = (int)get_config(toolkit::COMPONENT, 'lasthygiene');
+            set_config('lastflagged', $flaggeduntil, toolkit::COMPONENT);
+        }
         $since = (int)get_config(toolkit::COMPONENT, 'lasthygiene');
         if (!$since) {
             // First run: look back one year so recent exams count.
@@ -95,6 +102,8 @@ class semester_hygiene_task extends \core\task\scheduled_task {
         $rs->close();
 
         $metas = entry_meta::get_many(array_keys($exposures));
+        // The exams and the time until which they are counted are stored together, so that no exam counts twice.
+        $transaction = $DB->start_delegated_transaction();
         $tagsenabled = \core_tag_tag::is_enabled('core_question', 'question');
         foreach ($exposures as $entryid => $exposure) {
             $meta = $metas[$entryid];
@@ -107,8 +116,11 @@ class semester_hygiene_task extends \core\task\scheduled_task {
             }
         }
 
-        $flagged = $this->flag_items();
         set_config('lasthygiene', $now, toolkit::COMPONENT);
+        $transaction->allow_commit();
+
+        $flagged = $this->flag_items((int)$flaggeduntil);
+        set_config('lastflagged', $now, toolkit::COMPONENT);
         mtrace(sprintf('Stamped exposure on %d entries, flagged %d entries.', count($exposures), $flagged));
         hygiene_completed::fire(toolkit::automatic_event_data(['exposed' => count($exposures), 'flagged' => $flagged]));
     }
@@ -144,11 +156,11 @@ class semester_hygiene_task extends \core\task\scheduled_task {
      * Only entries whose exposure or statistics changed since the previous run are checked,
      * so an item is reported again only when there is new evidence against it.
      *
+     * @param int $since time of the previous run
      * @return int entries flagged
      */
-    protected function flag_items(): int {
+    protected function flag_items(int $since): int {
         global $DB;
-        $since = (int)get_config(toolkit::COMPONENT, 'lasthygiene');
         $sql = "SELECT qbe.id AS entryid, q.id AS questionid, q.name, q.createdby, qc.contextid,
                        m.exposurecount, m.timemodified AS metatime, p.discriminationindex, p.attemptcount,
                        p.timemodified AS statstime
@@ -205,7 +217,7 @@ class semester_hygiene_task extends \core\task\scheduled_task {
             $message->name = 'itemflagged';
             $message->userfrom = \core_user::get_noreply_user();
             $message->userto = $user;
-            $message->subject = get_string('msgflagged_subject', toolkit::COMPONENT, count($lines));
+            $message->subject = toolkit::count_string('msgflagged_subject', count($lines));
             $message->fullmessage = get_string('msgflagged_body', toolkit::COMPONENT, implode("\n", $lines));
             $message->fullmessageformat = FORMAT_PLAIN;
             $message->fullmessagehtml = '';

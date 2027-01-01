@@ -18,7 +18,7 @@
  * Academic Toolkit pages of a question bank: overview, coverage, assembler, import and settings.
  *
  * @package    qbank_academictoolkit
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -79,7 +79,7 @@ if ($view === 'assembler' && $action !== '') {
     $rules = json_decode(required_param('rules', PARAM_RAW), true);
     [$clean, $errors] = blueprint_assembler::clean_rules(is_array($rules) ? $rules : [], $context);
     // Shown again when the server refuses the blueprint, so that nothing has to be typed twice.
-    $draft = ['name' => optional_param('name', '', PARAM_TEXT), 'blueprintid' => optional_param('blueprintid', 0, PARAM_INT),
+    $draft = ['name' => optional_param('name', '', PARAM_RAW_TRIMMED), 'blueprintid' => optional_param('blueprintid', 0, PARAM_INT),
         'quizcmid' => optional_param('quizcmid', 0, PARAM_INT), 'rules' => $clean];
     $count = null;
     $problem = $errors ? $errors[0]['message'] : '';
@@ -103,7 +103,7 @@ if ($view === 'assembler' && $action !== '') {
     } else if ($action === 'assemble') {
         redirect(
             new moodle_url('/mod/quiz/edit.php', ['cmid' => $draft['quizcmid']]),
-            get_string('assembled', 'qbank_academictoolkit', $count),
+            toolkit::count_string('assembled', (int)$count),
             null,
             \core\output\notification::NOTIFY_SUCCESS
         );
@@ -115,7 +115,7 @@ $settingsform = null;
 if ($view === 'settings') {
     require_capability('qbank/academictoolkit:configurebank', $context);
     $canlock = has_capability('moodle/site:config', context_system::instance());
-    $settingsform = new bank_settings_form($url, ['locked' => $profile->locked && !$canlock,
+    $settingsform = new bank_settings_form($url->out(false), ['locked' => $profile->locked && !$canlock,
         'policyname' => $profile->policyname, 'canlock' => $canlock]);
     if ($settingsform->is_cancelled()) {
         redirect(new moodle_url($url, ['view' => 'overview']));
@@ -156,7 +156,7 @@ if ($view === 'import') {
     ) {
         $categories[$category->id] = format_string($category->name);
     }
-    $importform = new import_form($url, ['categories' => $categories]);
+    $importform = new import_form($url->out(false), ['categories' => $categories]);
     $importform->set_data(['cmid' => $cmid]);
     if ($action === 'confirm' && confirm_sesskey()) {
         $draftid = required_param('draftid', PARAM_INT);
@@ -179,7 +179,7 @@ if ($view === 'import') {
         }
         redirect(
             new moodle_url('/question/edit.php', ['cmid' => $cmid]),
-            get_string('imported', 'qbank_academictoolkit', count($ids)),
+            toolkit::count_string('imported', count($ids)),
             null,
             \core\output\notification::NOTIFY_SUCCESS
         );
@@ -191,6 +191,7 @@ if ($view === 'import') {
             $importpreview = [
                 'items' => $items,
                 'count' => count($items),
+                'confirmlabel' => toolkit::count_string('importconfirm', count($items)),
                 'errors' => count(array_filter($items, fn($i) => $i['status'] === toolkit::LINT_ERROR)),
                 'duplicates' => count(array_filter($items, fn($i) => !empty($i['duplicates']))),
                 'draftid' => (int)$data->importfile,

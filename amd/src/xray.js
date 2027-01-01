@@ -17,14 +17,14 @@
  * Inline X-Ray drawer below question rows and the quiz usage dialog.
  *
  * @module     qbank_academictoolkit/xray
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 import {getUsage, getXray} from './repository';
+import {tell} from './request';
 import Templates from 'core/templates';
-import Notification from 'core/notification';
 import Pending from 'core/pending';
 import Modal from 'core/modal';
 import {getString} from 'core/str';
@@ -33,6 +33,9 @@ const SELECTORS = {
     toggle: '[data-action="qbat-xray-toggle"]',
     usage: '[data-action="qbat-show-usage"]',
 };
+
+let expanding = 0;
+let usageopen = false;
 
 /**
  * Render a template into a native promise.
@@ -48,6 +51,7 @@ const render = (name, context) => Promise.resolve(Templates.render('qbank_academ
  *
  * @param {HTMLElement} toggle
  * @param {Boolean|null} force true to open, false to close, null to switch
+ * @returns {Promise<Boolean>} false when the content could not be loaded
  */
 const toggleRow = async(toggle, force = null) => {
     const row = toggle.closest('tr');
@@ -55,18 +59,18 @@ const toggleRow = async(toggle, force = null) => {
     const open = toggle.getAttribute('aria-expanded') === 'true';
     const target = force === null ? !open : force;
     if (target === open) {
-        return;
+        return true;
     }
     let drawer = document.getElementById(`qbat-xray-${id}`);
     toggle.setAttribute('aria-expanded', target ? 'true' : 'false');
     toggle.classList.toggle('qbat-open', target);
     if (!target) {
         drawer?.classList.add('d-none');
-        return;
+        return true;
     }
     if (drawer) {
         drawer.classList.remove('d-none');
-        return;
+        return true;
     }
     const pending = new Pending('qbank_academictoolkit/xray:open');
     drawer = document.createElement('tr');
@@ -74,17 +78,20 @@ const toggleRow = async(toggle, force = null) => {
     drawer.className = 'qbat-xray-row';
     const cell = document.createElement('td');
     cell.colSpan = row.children.length;
-    cell.textContent = await getString('loading', 'core');
     drawer.appendChild(cell);
+    // Before the first pause, so that a quick second click finds the row.
     row.after(drawer);
     try {
+        cell.textContent = await getString('loading', 'core');
         const data = await getXray(parseInt(id, 10));
         cell.innerHTML = await render('xray_drawer', data);
+        return true;
     } catch (error) {
         drawer.remove();
         toggle.setAttribute('aria-expanded', 'false');
         toggle.classList.remove('qbat-open');
-        Notification.exception(error);
+        tell(error);
+        return false;
     } finally {
         pending.resolve();
     }
@@ -96,6 +103,10 @@ const toggleRow = async(toggle, force = null) => {
  * @param {HTMLElement} badge
  */
 const showUsage = async(badge) => {
+    if (usageopen) {
+        return;
+    }
+    usageopen = true;
     const pending = new Pending('qbank_academictoolkit/xray:usage');
     try {
         const data = await getUsage(parseInt(badge.dataset.questionid, 10));
@@ -107,8 +118,9 @@ const showUsage = async(badge) => {
             removeOnClose: true,
         });
     } catch (error) {
-        Notification.exception(error);
+        tell(error);
     } finally {
+        usageopen = false;
         pending.resolve();
     }
 };
@@ -138,7 +150,10 @@ export const init = () => {
 
     document.addEventListener('qbat:expandall', (e) => {
         // Open in sequence; a page of 100 questions must not fire 100 parallel requests.
+        // The first failure ends it, else an outage shows a message for each question.
+        const run = ++expanding;
         const toggles = [...document.querySelectorAll(SELECTORS.toggle)];
-        toggles.reduce((chain, toggle) => chain.then(() => toggleRow(toggle, e.detail.expand)), Promise.resolve());
+        toggles.reduce((chain, toggle) => chain.then((ok) => ok && run === expanding && toggleRow(toggle, e.detail.expand)),
+            Promise.resolve(true));
     });
 };

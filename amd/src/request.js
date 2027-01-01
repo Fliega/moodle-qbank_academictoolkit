@@ -21,11 +21,12 @@
  *
  * @module     qbank_academictoolkit/request
  * @author     Fliega
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 import Config from 'core/config';
+import Notification from 'core/notification';
 import {getString} from 'core/str';
 
 /** @type {number} Longest wait for a reply, in milliseconds. */
@@ -33,6 +34,121 @@ const TIMEOUT = 60000;
 
 /** @type {Promise<string>} Loaded with the page: without a connection it could not be fetched any more. */
 const unreachable = getString('errorunreachable', 'qbank_academictoolkit');
+const signedOut = getString('errorsignedout', 'qbank_academictoolkit');
+const closeLabel = getString('closebuttontitle', 'core');
+
+/** @type {string[]} Codes of Moodle for a session that has ended or been replaced. */
+const SESSION = ['servicerequireslogin', 'invalidsesskey'];
+
+/**
+ * An error of a request that got no usable answer.
+ *
+ * @param {Promise<string>} message Text for people.
+ * @returns {Promise<Error>}
+ */
+const lost = async(message) => Object.assign(new Error(await message), {lost: true});
+
+/**
+ * Says why a request has failed.
+ *
+ * The error dialogue of Moodle loads its parts from the server, so without a connection nothing would appear. Lost requests
+ * get a message that is made here.
+ *
+ * @param {Error} error
+ */
+export const tell = async(error) => {
+    if (!error?.lost) {
+        Notification.exception(error);
+        return;
+    }
+    const label = await closeLabel;
+    document.querySelector('.qbat-notice')?.remove();
+    const notice = document.createElement('div');
+    notice.className = 'qbat-notice alert alert-danger alert-dismissible shadow';
+    notice.setAttribute('role', 'alert');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn-close';
+    button.setAttribute('aria-label', label);
+    button.addEventListener('click', () => notice.remove());
+    notice.append(error.message, button);
+    document.body.append(notice);
+};
+
+/**
+ * Fetches an address, but not for ever.
+ *
+ * @param {string} url Address.
+ * @param {object} options Options of fetch.
+ * @param {Function} read Reads the body, which counts towards the limit as well.
+ * @returns {Promise<*>}
+ */
+const load = async(url, options, read) => {
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), TIMEOUT);
+    try {
+        const response = await fetch(url, {...options, signal: abort.signal});
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+        return await read(response);
+    } catch (error) {
+        // No connection, no reply in time, or a reply of a server in trouble. The texts of the browser help nobody.
+        throw await lost(unreachable);
+    } finally {
+        clearTimeout(timer);
+    }
+};
+
+/**
+ * Takes over the key of a new session after a login in another tab.
+ *
+ * It counts only when the same person has logged in: at a shared computer, nothing may be sent in the name of the next one.
+ *
+ * @param {string} used Key of the request that has failed.
+ * @returns {Promise<boolean>} Whether there is a new key.
+ */
+const renewKey = async(used) => {
+    if (Config.sesskey !== used) {
+        // Another request has failed at the same time and was quicker.
+        return true;
+    }
+    const page = await load(window.location.href, {}, (response) => response.text());
+    const key = page.match(/"sesskey":"(\w+)"/)?.[1];
+    const user = page.match(/"userId":(\d+)/)?.[1];
+    if (!key || key === used || Number(user) !== Number(Config.userId)) {
+        return false;
+    }
+    Config.sesskey = key;
+    // The forms of the page are sent with the key as well.
+    document.querySelectorAll('input[name="sesskey"]').forEach((input) => {
+        input.value = key;
+    });
+    return true;
+};
+
+/**
+ * Sends one call.
+ *
+ * @param {string} methodname Name of the function.
+ * @param {object} args Arguments.
+ * @returns {Promise<object>} Result.
+ */
+const send = async(methodname, args) => {
+    const reply = await load(`${Config.wwwroot}/lib/ajax/service.php?sesskey=${Config.sesskey}&info=${methodname}`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify([{index: 0, methodname, args}]),
+    }, (response) => response.json());
+    const result = Array.isArray(reply) ? reply[0] : reply;
+    if (result?.error) {
+        throw result.exception || Object.assign(new Error(result.error), {errorcode: result.errorcode});
+    }
+    if (!result || !('data' in result)) {
+        throw await lost(unreachable);
+    }
+    return result.data;
+};
 
 /**
  * Calls a web service.
@@ -42,29 +158,20 @@ const unreachable = getString('errorunreachable', 'qbank_academictoolkit');
  * @returns {Promise<object>} Result.
  */
 export const request = async(methodname, args) => {
-    const abort = new AbortController();
-    const timer = setTimeout(() => abort.abort(), TIMEOUT);
-    let result;
+    const used = Config.sesskey;
     try {
-        const response = await fetch(`${Config.wwwroot}/lib/ajax/service.php?sesskey=${Config.sesskey}&info=${methodname}`, {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify([{index: 0, methodname, args}]),
-            signal: abort.signal,
-        });
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-        const reply = await response.json();
-        result = Array.isArray(reply) ? reply[0] : reply;
+        const result = await send(methodname, args);
+        document.querySelector('.qbat-notice')?.remove();
+        return result;
     } catch (error) {
-        // No connection, no reply in time, or a reply of a server in trouble. The texts of the browser help nobody.
-        throw new Error(await unreachable);
-    } finally {
-        clearTimeout(timer);
+        if (!SESSION.includes(error.errorcode)) {
+            throw error;
+        }
+        if (!await renewKey(used)) {
+            throw await lost(signedOut);
+        }
+        const result = await send(methodname, args);
+        document.querySelector('.qbat-notice')?.remove();
+        return result;
     }
-    if (result.error) {
-        throw result.exception || new Error(result.error);
-    }
-    return result.data;
 };
